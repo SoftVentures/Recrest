@@ -50,14 +50,14 @@
   "devDependencies": {
     "@commitlint/cli": "^21.0.2",
     "@commitlint/config-conventional": "^21.0.2",
-    "@trivago/prettier-plugin-sort-imports": "^6.0.2",
+    "@trivago/prettier-plugin-sort-imports": "^6.0.3",
     "husky": "^9.1.6",
     "lint-staged": "^17.0.7",
     "prettier": "^3.3.3",
     "typescript": "^6.0.3"
   },
   "resolutions": {
-    "@tauri-apps/api": "^2.11.0"
+    "@tauri-apps/api": "~2.12.0"
   },
   "repository": {
     "type": "git",
