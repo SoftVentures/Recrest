@@ -208,7 +208,7 @@ pub fn read_status(path: &Path) -> Result<RepoStatusDto, git2::Error> {
             let author = c.author();
             Some(CommitInfo {
                 sha: c.id().to_string(),
-                summary: c.summary().unwrap_or("").to_string(),
+                summary: c.summary().ok().flatten().unwrap_or("").to_string(),
                 author: author.name().unwrap_or("unknown").to_string(),
                 timestamp,
             })
@@ -217,7 +217,7 @@ pub fn read_status(path: &Path) -> Result<RepoStatusDto, git2::Error> {
     let remote_url = repo
         .find_remote("origin")
         .ok()
-        .and_then(|r| r.url().map(|s| s.to_string()));
+        .and_then(|r| r.url().ok().map(|s| s.to_string()));
 
     let dirty = staged + unstaged + untracked + conflicted > 0;
 
@@ -300,7 +300,7 @@ fn touches_worktree(s: Status) -> bool {
 fn current_branch(repo: &Repository) -> Option<String> {
     let head = repo.head().ok()?;
     if head.is_branch() {
-        head.shorthand().map(|s| s.to_string())
+        head.shorthand().ok().map(|s| s.to_string())
     } else {
         Some("HEAD (detached)".to_string())
     }
@@ -309,7 +309,7 @@ fn current_branch(repo: &Repository) -> Option<String> {
 fn ahead_behind(repo: &Repository) -> Option<(usize, usize)> {
     let head = repo.head().ok()?;
     let local_oid = head.target()?;
-    let shorthand = head.shorthand()?;
+    let shorthand = head.shorthand().ok()?;
     let upstream_oid = upstream_oid(repo, shorthand)?;
     repo.graph_ahead_behind(local_oid, upstream_oid).ok()
 }
@@ -445,7 +445,7 @@ fn detect_languages(repo: &Repository) -> Result<LanguageDetection, git2::Error>
         if entry.kind() != Some(git2::ObjectType::Blob) {
             return TreeWalkResult::Ok;
         }
-        let Some(name) = entry.name() else {
+        let Ok(name) = entry.name() else {
             return TreeWalkResult::Ok;
         };
         if let Some(ext) = trailing_extension(name) {

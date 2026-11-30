@@ -65,7 +65,7 @@ fn resolve_provider_for_remote(
         return Some(pid.to_string());
     }
     let remote = repo.find_remote(remote_name).ok()?;
-    let url = remote.url()?;
+    let url = remote.url().ok()?;
     provider_for_remote_url(url).map(|s| s.to_string())
 }
 
@@ -710,7 +710,7 @@ fn merge_blocking(
     let head_branch = repo
         .head()
         .ok()
-        .and_then(|h| h.shorthand().map(|s| s.to_string()))
+        .and_then(|h| h.shorthand().ok().map(|s| s.to_string()))
         .ok_or_else(|| CommandError::bad_request("HEAD is not on a branch"))?;
 
     if let Some(t) = target {
@@ -896,7 +896,7 @@ fn branch_delete_blocking(path: &Path, branch: &str) -> Result<(), CommandError>
     // HEAD. The UI is expected to switch off this branch first (the merge
     // flow naturally lands us on `target`, so the source becomes deletable).
     if let Ok(head) = repo.head() {
-        if let Some(name) = head.shorthand() {
+        if let Ok(name) = head.shorthand() {
             if name == branch {
                 return Err(CommandError::bad_request(format!(
                     "cannot delete '{branch}': it's the currently checked-out branch"
@@ -1012,7 +1012,7 @@ fn push_blocking(
         .map_err(|e| CommandError::internal(format!("head lookup failed: {e}")))?;
     let branch = head
         .shorthand()
-        .ok_or_else(|| CommandError::internal("HEAD has no shorthand"))?
+        .map_err(|e| CommandError::internal(format!("HEAD has no shorthand: {e}")))?
         .to_string();
     let refspec = format!("refs/heads/{branch}:refs/heads/{branch}");
 
@@ -1093,7 +1093,7 @@ fn is_tracked_modification(status: git2::Status) -> bool {
 fn upstream_remote_name(repo: &Repository, branch: &str) -> String {
     repo.branch_upstream_remote(&format!("refs/heads/{branch}"))
         .ok()
-        .and_then(|buf| buf.as_str().map(|s| s.to_string()))
+        .and_then(|buf| buf.as_str().ok().map(|s| s.to_string()))
         .filter(|s| !s.is_empty())
         .unwrap_or_else(|| "origin".to_string())
 }
@@ -1132,7 +1132,7 @@ fn pull_blocking(
             .head()
             .map_err(|e| CommandError::internal(format!("head lookup failed: {e}")))?;
         head.shorthand()
-            .ok_or_else(|| CommandError::internal("HEAD has no shorthand"))?
+            .map_err(|e| CommandError::internal(format!("HEAD has no shorthand: {e}")))?
             .to_string()
     };
     let remote_name = upstream_remote_name(&repo, &branch_shorthand);
