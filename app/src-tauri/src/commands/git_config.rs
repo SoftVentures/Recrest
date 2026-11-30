@@ -50,7 +50,7 @@ pub fn get_config_blocking(
         .map_err(|e| CommandError::internal(format!("entries: {e}")))?;
     while let Some(entry) = entries.next() {
         let entry = entry.map_err(|e| CommandError::internal(format!("entry: {e}")))?;
-        if let (Some(name), Some(value)) = (entry.name(), entry.value()) {
+        if let (Ok(name), Ok(value)) = (entry.name(), entry.value()) {
             out.insert(name.to_string(), value.to_string());
         }
     }
@@ -441,7 +441,7 @@ pub fn read_layer_blocking(path: &Path) -> Result<BTreeMap<String, String>, Comm
         if entry.include_depth() > 0 {
             continue;
         }
-        if let (Some(name), Some(value)) = (entry.name(), entry.value()) {
+        if let (Ok(name), Ok(value)) = (entry.name(), entry.value()) {
             out.insert(name.to_string(), value.to_string());
         }
     }

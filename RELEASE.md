@@ -46,21 +46,19 @@
   comment-close sequence in here would end this comment early.)
 -->
 
-# Recrest 0.13.1 — Staying signed in on Linux <!-- x-release-please-version -->
+# Recrest 0.13.1 — Security update <!-- x-release-please-version -->
 
-Two Linux fixes. Windows and macOS are unaffected.
+A maintenance release that brings every bundled dependency up to date with published security fixes. There are no new features and nothing to do after updating. **Updating is recommended for everyone.**
 
-## Sign-in now persists
+## What was fixed
 
-Provider tokens were being written to the Linux kernel keyring, which is not persistent — it is cleared when you log out. Signing in to GitHub, GitLab or Bitbucket therefore held only until the end of the session, and you had to sign in again the next day.
+- **Updates are installed more safely.** The component that unpacks downloaded updates had several published vulnerabilities around symlinks, file permissions and archive authentication. It is replaced by the fixed version.
+- **Connections to GitHub, GitLab and Bitbucket.** The TLS library behind every provider request had fixes for a downgrade of later connections, oversized allocations before the certificate is checked, and certificates from distrusted authorities being accepted. The bundled root certificates are refreshed too.
+- **Pasting and rendering PR text.** The editor used for comments had a cross-site-scripting issue when pasting content, and the HTML sanitiser and Markdown renderer had bypasses and slow-down bugs triggered by crafted text. All are on fixed versions.
+- **Local git operations** run on libgit2 1.9 via git2 0.21, which removes several memory-safety issues in the previous binding.
+- Further fixes in OpenSSL, zlib, HTTP/2, QUIC, URL parsing and routing libraries.
 
-They now go to the Secret Service (GNOME Keyring, KWallet), the same place every other desktop app keeps its credentials. **You will have to sign in once more after updating**; from then on it sticks.
-
-If your system has no keyring daemon running, sign-in will report an error instead of failing quietly. On a minimal setup, install `gnome-keyring` or `kwallet`.
-
-## The Flatpak build starts
-
-The sandbox was missing a system library the tray icon loads at startup, so the app died before its window appeared. The Flatpak now ships it. This never affected the .deb, .rpm or AUR packages.
+None of these were known to be exploited against Recrest. From this release on, every build is blocked automatically if a shipped dependency has a known vulnerability, and the dependency tree is re-checked weekly.
 
 ## Install
 

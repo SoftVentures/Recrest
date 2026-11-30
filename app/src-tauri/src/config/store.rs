@@ -480,6 +480,7 @@ fn read_remote_url(path: &Path) -> Option<String> {
         .find_remote("origin")
         .ok()?
         .url()
+        .ok()
         .map(|s| s.to_string())
 }
 

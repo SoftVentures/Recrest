@@ -1,0 +1,44 @@
+# cargo-deny policy for the Rust backend. Run locally with `yarn security:rust`
+# (needs `cargo install --locked cargo-deny`); CI runs it from
+# `.github/workflows/security.yml` on every PR, every push to main/develop,
+# weekly on a schedule, and as a hard gate before the release build.
+#
+# Only `advisories` and `sources` are enforced. Licenses and duplicate-version
+# bans are deliberately out of scope here — this file is about not shipping
+# known-vulnerable code, and mixing in licence churn would make people reach
+# for `--allow` on the whole thing.
+
+[graph]
+# Check the graph every platform builds, not just the host: a Windows-only or
+# macOS-only crate with an advisory must fail the Linux CI run as well.
+all-features = false
+
+[advisories]
+version = 2
+# Any RustSec vulnerability fails. `unmaintained` is limited to crates we
+# depend on directly — transitive unmaintained crates (unic-*, zvariant, …
+# pulled in by tauri/wry/zbus) are upstream's call and would only produce noise
+# we cannot act on.
+unmaintained = "workspace"
+unsound = "all"
+yanked = "deny"
+# Accepted risks. Every entry MUST carry a reason and the date it was last
+# reviewed; revisit on each release. Prefer upgrading over adding here.
+ignore = [
+  # chrono is flagged unmaintained (no vulnerability). We use it only for
+  # serde timestamps; replacing it with `time`/`jiff` is tracked as a normal
+  # refactor, not a security fix. Reviewed 2026-11-30.
+  { id = "RUSTSEC-2026-0543", reason = "chrono unmaintained notice, no vulnerability; migration tracked separately" },
+  # glib 0.18 (unsound VariantStrIter, fixed in 0.20) comes in through the
+  # gtk 0.18 stack that tauri/wry/tray-icon use on Linux; we cannot move it
+  # without tauri moving to gtk4-rs. We never touch glib::Variant ourselves.
+  # Reviewed 2026-11-30.
+  { id = "RUSTSEC-2024-0429", reason = "glib 0.18 pinned by tauri's gtk 0.18 stack; affected API unused" },
+]
+
+[sources]
+unknown-registry = "deny"
+unknown-git = "deny"
+allow-registry = ["https://github.com/rust-lang/crates.io-index"]
+# fix-path-env is only published as a git crate by the Tauri org.
+allow-git = ["https://github.com/tauri-apps/fix-path-env-rs"]

@@ -152,18 +152,11 @@ fn tokenize(raw: &str) -> Vec<Token> {
 /// "permission denied". Windows accepts a program path without its extension,
 /// so the usual suffixes are probed too.
 fn looks_like_program(candidate: &str) -> bool {
-    if is_executable_file(Path::new(candidate)) {
-        return true;
-    }
-    #[cfg(windows)]
-    {
-        for ext in ["exe", "cmd", "bat", "com"] {
-            if is_executable_file(Path::new(&format!("{candidate}.{ext}"))) {
-                return true;
-            }
-        }
-    }
-    false
+    is_executable_file(Path::new(candidate))
+        || (cfg!(windows)
+            && ["exe", "cmd", "bat", "com"]
+                .iter()
+                .any(|ext| is_executable_file(Path::new(&format!("{candidate}.{ext}")))))
 }
 
 #[cfg(unix)]

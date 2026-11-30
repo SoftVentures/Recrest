@@ -43,6 +43,9 @@
     "rust:test:release": "cargo test --manifest-path app/src-tauri/Cargo.toml --release",
     "rust:clippy": "cargo clippy --manifest-path app/src-tauri/Cargo.toml --all-targets",
     "rust:clippy:strict": "cargo clippy --manifest-path app/src-tauri/Cargo.toml --all-targets -- -D warnings",
+    "security": "yarn security:js && yarn security:rust",
+    "security:js": "node scripts/security-audit-js.cjs",
+    "security:rust": "cargo deny --manifest-path app/src-tauri/Cargo.toml check advisories sources",
     "verify": "yarn typecheck && yarn lint && yarn test && yarn rust:check && yarn rust:test && yarn rust:clippy",
     "verify:release": "yarn verify && yarn rust:check:release && yarn rust:test:release",
     "prepare": "husky"
@@ -50,14 +53,14 @@
   "devDependencies": {
     "@commitlint/cli": "^21.0.2",
     "@commitlint/config-conventional": "^21.0.2",
-    "@trivago/prettier-plugin-sort-imports": "^6.0.2",
+    "@trivago/prettier-plugin-sort-imports": "^6.0.3",
     "husky": "^9.1.6",
     "lint-staged": "^17.0.7",
     "prettier": "^3.3.3",
     "typescript": "^6.0.3"
   },
   "resolutions": {
-    "@tauri-apps/api": "^2.11.0"
+    "@tauri-apps/api": "~2.12.0"
   },
   "repository": {
     "type": "git",

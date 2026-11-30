@@ -43,7 +43,7 @@ pub fn list_branches(path: &Path) -> Result<Vec<BranchInfo>, git2::Error> {
 
     let head_name: Option<String> = repo.head().ok().and_then(|h| {
         if h.is_branch() {
-            h.shorthand().map(|s| s.to_string())
+            h.shorthand().ok().map(|s| s.to_string())
         } else {
             None
         }
@@ -148,7 +148,7 @@ fn commit_info(c: git2::Commit<'_>) -> BranchCommit {
         .unwrap_or_else(Utc::now);
     BranchCommit {
         sha: c.id().to_string(),
-        summary: c.summary().unwrap_or("").to_string(),
+        summary: c.summary().ok().flatten().unwrap_or("").to_string(),
         author: c.author().name().unwrap_or("unknown").to_string(),
         timestamp,
     }
