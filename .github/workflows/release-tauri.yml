@@ -193,9 +193,24 @@ jobs:
   # For a manual re-run this job also resets the existing release so
   # `tauri-action` can recreate it cleanly (otherwise it would collide on
   # asset names and leave stale files behind). The git tag is preserved.
+  # Hard gate: nothing is built from a tree with a known runtime advisory.
+  # Same checks as the PR/daily `security.yml`, run against the release tag
+  # itself — an advisory published between merge and tag still stops here.
+  security-audit:
+    name: Security audit (release gate)
+    needs: resolve
+    # The called workflow's `report` job declares `issues: write` (it only runs
+    # on schedule, but permissions are validated up front for every job).
+    permissions:
+      contents: read
+      issues: write
+    uses: ./.github/workflows/security.yml
+    with:
+      ref: ${{ needs.resolve.outputs.tag }}
+
   prepare-assets:
     name: Generate installer assets
-    needs: [resolve, verify-metadata]
+    needs: [resolve, verify-metadata, security-audit]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7

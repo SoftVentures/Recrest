@@ -46,7 +46,19 @@ updates:
         update-types: ["version-update:semver-major"]
       - dependency-name: "@eslint/js"
         update-types: ["version-update:semver-major"]
+    # Supply-chain guard: a freshly published version waits 3 days before a
+    # version-update PR proposes it (most hijacked releases are yanked within
+    # hours). Does NOT delay security updates — those are opened immediately.
+    cooldown:
+      default-days: 3
     groups:
+      # Security updates (repo setting "Dependabot security updates") always
+      # target the default branch `main`. GitHub documents that an entry with
+      # `target-branch` may not apply its other options to them; if security
+      # PRs still arrive ungrouped, that is why — harmless, just noisier.
+      npm-security:
+        applies-to: security-updates
+        patterns: ["*"]
       npm-all:
         patterns: ["*"]
         update-types: ["minor", "patch"]
@@ -66,7 +78,15 @@ updates:
       - dependencies
     commit-message:
       prefix: "dependabot"
+    # Supply-chain guard: a freshly published version waits 3 days before a
+    # version-update PR proposes it (most hijacked releases are yanked within
+    # hours). Does NOT delay security updates — those are opened immediately.
+    cooldown:
+      default-days: 3
     groups:
+      cargo-security:
+        applies-to: security-updates
+        patterns: ["*"]
       cargo-all:
         patterns: ["*"]
         update-types: ["minor", "patch"]
