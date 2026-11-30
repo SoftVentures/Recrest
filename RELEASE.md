@@ -46,7 +46,7 @@
   comment-close sequence in here would end this comment early.)
 -->
 
-# Recrest 0.13.1 — Security update <!-- x-release-please-version -->
+# Recrest 0.13.2 — Security update <!-- x-release-please-version -->
 
 A maintenance release that brings every bundled dependency up to date with published security fixes. There are no new features and nothing to do after updating. **Updating is recommended for everyone.**
 
