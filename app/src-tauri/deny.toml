@@ -29,6 +29,11 @@ ignore = [
   # serde timestamps; replacing it with `time`/`jiff` is tracked as a normal
   # refactor, not a security fix. Reviewed 2026-11-30.
   { id = "RUSTSEC-2026-0543", reason = "chrono unmaintained notice, no vulnerability; migration tracked separately" },
+  # glib 0.18 (unsound VariantStrIter, fixed in 0.20) comes in through the
+  # gtk 0.18 stack that tauri/wry/tray-icon use on Linux; we cannot move it
+  # without tauri moving to gtk4-rs. We never touch glib::Variant ourselves.
+  # Reviewed 2026-11-30.
+  { id = "RUSTSEC-2024-0429", reason = "glib 0.18 pinned by tauri's gtk 0.18 stack; affected API unused" },
 ]
 
 [sources]

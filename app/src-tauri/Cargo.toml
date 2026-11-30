@@ -152,10 +152,10 @@ plist = "1"
 # Direct notify-rust use on Linux so we can attach the Recrest icon name +
 # image-path hint that dunst/Plasma/GNOME need to display the app logo
 # on toasts. The Tauri notification plugin doesn't expose those fields.
-notify-rust = { version = "4", features = [] }
+notify-rust = { version = "4.18.2", features = [] }
 # Phase 6 discovery — parses freedesktop `.desktop` entries to find installed
 # terminals and IDEs. Pure Rust, no native linking.
-freedesktop-desktop-entry = "0.8"
+freedesktop-desktop-entry = "0.8.4"
 
 [dev-dependencies]
 # Phase 3 backend test harness: throwaway git repos + mocked provider HTTP.
