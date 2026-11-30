@@ -16,12 +16,7 @@ import type { ActionFeedbackState } from "@/lib/utils/useActionFeedback";
 import { pxToRem } from "@/theme/scale";
 
 export type GeneralButtonVariant =
-  | "default"
-  | "destructive"
-  | "outline"
-  | "secondary"
-  | "ghost"
-  | "link";
+  "default" | "destructive" | "outline" | "secondary" | "ghost" | "link";
 
 export type GeneralButtonSize = "default" | "sm" | "lg";
 

@@ -7,10 +7,7 @@ export { REPO_STATUS_CHIPS, type RepoStatusChip };
  *  import React components, so it can be loaded from tests without
  *  pulling in `lucide-react`. */
 export type StatusChipIcon =
-  | "circle-dashed"
-  | "check-circle-2"
-  | "arrow-up-from-line"
-  | "arrow-down-from-line";
+  "circle-dashed" | "check-circle-2" | "arrow-up-from-line" | "arrow-down-from-line";
 
 export interface RepoStatusChipUi {
   iconName: StatusChipIcon;

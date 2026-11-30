@@ -1,6 +1,7 @@
 # Dependency security gate for both halves of the app.
 #
-#   * JS:   scripts/security-audit-js.cjs (yarn audit + runtime/dev policy +
+#   * JS:   scripts/security-audit-js.cjs (yarn.lock checked against OSV, which
+#           carries the GitHub Advisory Database + runtime/dev policy +
 #           expiring allowlist in .github/security/audit-allowlist.json)
 #   * Rust: cargo-deny `advisories` + `sources` (policy in
 #           app/src-tauri/deny.toml)
@@ -61,17 +62,17 @@ concurrency:
 
 jobs:
   js:
-    name: JS dependencies (yarn audit)
+    name: JS dependencies (OSV)
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@v7.0.1
         with:
           ref: ${{ inputs.ref }}
       - uses: actions/setup-node@v7
         with:
           node-version-file: .nvmrc
-      # `yarn audit` reads yarn.lock only — no install needed, so no
+      # The gate parses yarn.lock as text — no install needed, so no
       # postinstall/lifecycle scripts of the very packages under audit run here.
       - name: Audit
         run: node scripts/security-audit-js.cjs
@@ -81,7 +82,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@v7.0.1
         with:
           ref: ${{ inputs.ref }}
       - uses: EmbarkStudios/cargo-deny-action@3c6349835b2b7b196a839186cb8b78e02f7b5f25 # v2.1.1

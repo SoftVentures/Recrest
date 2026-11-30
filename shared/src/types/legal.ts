@@ -15,5 +15,4 @@ export interface ImprintLoadError {
 }
 
 export type ImprintLoadResult =
-  | { ok: true; imprint: Imprint }
-  | { ok: false; error: ImprintLoadError };
+  { ok: true; imprint: Imprint } | { ok: false; error: ImprintLoadError };
