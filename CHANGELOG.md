@@ -2,6 +2,21 @@
 
 All notable changes to Recrest are documented here. Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versioning follows [SemVer](https://semver.org/spec/v2.0.0.html).
 
+## [0.13.2](https://github.com/SoftVentures/Recrest/compare/v0.13.1...v0.13.2) (2026-11-30)
+
+
+### Bug Fixes
+
+* **deps:** clear the remaining rustsec findings from cargo-deny ([aaea1c5](https://github.com/SoftVentures/Recrest/commit/aaea1c557938dbfeb0bf6579e7b51feef371d18f))
+* **deps:** upgrade js dependencies with published advisories ([aaea1c5](https://github.com/SoftVentures/Recrest/commit/aaea1c557938dbfeb0bf6579e7b51feef371d18f))
+* **deps:** upgrade rust crates with published rustsec advisories ([aaea1c5](https://github.com/SoftVentures/Recrest/commit/aaea1c557938dbfeb0bf6579e7b51feef371d18f))
+
+
+### Maintenance
+
+* **security:** gate builds and releases on known dependency vulnerabilities ([aaea1c5](https://github.com/SoftVentures/Recrest/commit/aaea1c557938dbfeb0bf6579e7b51feef371d18f))
+* **terminal:** satisfy clippy needless_bool on rust 1.100 ([aaea1c5](https://github.com/SoftVentures/Recrest/commit/aaea1c557938dbfeb0bf6579e7b51feef371d18f))
+
 ## [0.13.1](https://github.com/SoftVentures/Recrest/compare/v0.13.0...v0.13.1) (2026-08-29)
 
 
