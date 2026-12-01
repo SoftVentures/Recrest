@@ -87,8 +87,8 @@ download is the NSIS `.exe` installer, not an MSI. Linux is x86_64 only —
 there are no `aarch64` builds yet.
 
 > **No AppImage.** It was dropped in favour of `.deb`, `.rpm` and the AUR
-> packages; a Flatpak on Flathub is in preparation
-> ([`packaging/flatpak/`](./packaging/flatpak/)). One consequence is worth
+> packages. There is no Flatpak either: Flathub declined the submission under its
+> generative-AI policy. One consequence is worth
 > knowing: **Linux has no in-app auto-update.** The AppImage was the only Linux
 > format the updater could replace in place. Recrest still tells you when a new
 > version exists — through your package manager on Arch, and as a notice with a

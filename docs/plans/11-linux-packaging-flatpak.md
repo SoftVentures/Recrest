@@ -1,10 +1,13 @@
 # Plan 11 — Linux-Packaging: AppImage raus, AUR live, Flatpak rein
 
-**Status:** Umgesetzt und verifiziert. Der Flatpak-Offline-Build läuft in CI
-grün durch und lädt ein installierbares Bundle hoch. Offen bleiben die zwei
-Veröffentlichungsschritte (AUR-Push, Flathub-Submission — letzterer erst nach
-dem nächsten Release) und die Sandbox-Checks auf einer echten Linux-Session;
-siehe „Was offen bleibt".
+**Status:** AppImage-Ausbau und AUR umgesetzt. **Flatpak eingestellt
+(2026-12-01):** Flathub hat die Einreichung unter seiner Generative-AI-Policy
+abgelehnt und einen erneuten Versuch ausdrücklich als Spam eingestuft
+(flathub/flathub#9962). Manifest (`packaging/flatpak/`), `flatpak.yml`,
+`flathub-publish.yml` und der Flathub-Link auf der Landingpage sind entfernt.
+Die Flatpak-Erkennung im App-Code (`platform::host_command`, Update-Kanal)
+bleibt — außerhalb einer Sandbox ist sie ein No-op. Der Rest dieses Dokuments
+beschreibt den damaligen Stand.
 **Datum:** 2026-08-27
 **Vorgänger:** `10-linux-scaling-and-packaging-audit.md` (Befunde 14–16 und „Empfohlene Reihenfolge für neue Kanäle")
 

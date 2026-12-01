@@ -98,8 +98,7 @@ test.describe("landing / download — release assets", () => {
   for (const os of CARD_ORDER) {
     test(`the ${os} card links the assets that actually exist on the release`, async ({ page }) => {
       await page.goto(`/${DOWNLOAD_ROUTE_HASH}`);
-      // `a[download]` and not every anchor: the Linux card also carries an
-      // external Flathub link, which is not a release asset.
+      // `a[download]`: only release assets, not other anchors in the card.
       const links = cardFor(page, os).locator(".download-card__links a[download]");
       const expected = EXPECTED_DOWNLOAD_ASSETS[os];
 
@@ -122,11 +121,10 @@ test.describe("landing / download — package-manager channels", () => {
     await expect(card.locator(".download-card__cmd-copy")).toHaveCount(1);
   });
 
-  test("the Linux card links Flathub", async ({ page }) => {
+  test("no card links Flathub", async ({ page }) => {
+    // Flathub rejected the submission; a link there would 404.
     await page.goto(`/${DOWNLOAD_ROUTE_HASH}`);
-    const flathub = cardFor(page, "linux").locator('a[href*="flathub.org"]');
-    await expect(flathub).toHaveCount(1);
-    await expect(flathub).toHaveAttribute("target", "_blank");
+    await expect(page.locator('a[href*="flathub.org"]')).toHaveCount(0);
   });
 
   test("no card links an AppImage", async ({ page }) => {

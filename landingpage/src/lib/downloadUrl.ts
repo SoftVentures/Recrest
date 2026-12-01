@@ -41,14 +41,6 @@ export type ExternalChannel = {
 export type DownloadChannel = FileChannel | CommandChannel | ExternalChannel;
 
 /**
- * Flathub app page. Deliberately linked before the submission is accepted: the
- * channel is announced from the start, and the page starts working the moment
- * Flathub merges and builds the manifest. Until then this 404s — a known,
- * accepted state, not an oversight.
- */
-export const FLATHUB_URL = "https://flathub.org/apps/com.soft_ventures.Recrest";
-
-/**
  * Build the GitHub Releases download URL for a given filename.
  * `repoUrl` is the __REPO_URL__ define; `version` is __APP_VERSION__ (no leading "v").
  */
@@ -108,11 +100,6 @@ export function getChannelsForOs(os: Exclude<Os, "unknown">, version: string): D
           label: ".rpm",
           arch: "x64",
           filename: `recrest-v${version}-linux-x64.rpm`,
-        },
-        {
-          kind: "external",
-          label: "Flathub",
-          url: FLATHUB_URL,
         },
         {
           kind: "command",
