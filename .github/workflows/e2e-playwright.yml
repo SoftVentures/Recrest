@@ -1,0 +1,50 @@
+name: 🎭 Playwright E2E
+
+# Manual-only (Actions → 🎭 Playwright E2E → Run workflow, pick the branch).
+# This used to run as an advisory job in ci.yml on every PR and push; it was
+# slow, red on inherited failures and expensive, so it no longer runs
+# automatically and never gates a merge. Run specs locally first — see
+# tests/CLAUDE.md.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: e2e-playwright-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  e2e:
+    name: Playwright E2E
+    # Ubuntu 24.04 is required: Playwright 1.59 ships a WebKit build that
+    # links against libgtk-4, libavif.so.13, libmanette, libhyphen — none of
+    # which are available on the 22.04 image, so `browserType.launch` dies
+    # with "Host system is missing dependencies" before a single test runs.
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: yarn
+      - uses: ./.github/actions/install-deps
+      - uses: ./.github/actions/seed-env
+      # Split install-deps from browser install: in Playwright 1.59 the
+      # `--with-deps` flag silently skips the apt-get step when the workspace
+      # is invoked via `yarn workspace`, leaving WebKit without its GTK-4 /
+      # flite / hyphen / manette bundle. Running install-deps directly under
+      # sudo fixes it for real.
+      - name: Install Playwright system deps
+        run: sudo yarn workspace @recrest/tests exec playwright install-deps
+      - name: Install Playwright browsers
+        run: yarn workspace @recrest/tests exec playwright install
+      - run: yarn test:e2e
+      - name: Upload Playwright report on failure
+        if: failure()
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          name: playwright-report
+          path: tests/playwright-report
+          retention-days: 7

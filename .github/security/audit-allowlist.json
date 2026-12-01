@@ -1,0 +1,4 @@
+{
+  "$comment": "Accepted JS advisories, read by scripts/security-audit-js.cjs. Every entry needs id (GHSA id as printed by the gate), reason and expires (YYYY-MM-DD, at most 30 days out). Expired entries fail the gate. Rust exceptions live in app/src-tauri/deny.toml [advisories].ignore.",
+  "advisories": []
+}

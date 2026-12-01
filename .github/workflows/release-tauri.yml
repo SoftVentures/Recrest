@@ -89,7 +89,7 @@ jobs:
     needs: resolve
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@v7.0.1
         with:
           ref: ${{ needs.resolve.outputs.tag }}
 
@@ -193,12 +193,27 @@ jobs:
   # For a manual re-run this job also resets the existing release so
   # `tauri-action` can recreate it cleanly (otherwise it would collide on
   # asset names and leave stale files behind). The git tag is preserved.
+  # Hard gate: nothing is built from a tree with a known runtime advisory.
+  # Same checks as the PR/daily `security.yml`, run against the release tag
+  # itself — an advisory published between merge and tag still stops here.
+  security-audit:
+    name: Security audit (release gate)
+    needs: resolve
+    # The called workflow's `report` job declares `issues: write` (it only runs
+    # on schedule, but permissions are validated up front for every job).
+    permissions:
+      contents: read
+      issues: write
+    uses: ./.github/workflows/security.yml
+    with:
+      ref: ${{ needs.resolve.outputs.tag }}
+
   prepare-assets:
     name: Generate installer assets
-    needs: [resolve, verify-metadata]
+    needs: [resolve, verify-metadata, security-audit]
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@v7.0.1
         with:
           ref: ${{ needs.resolve.outputs.tag }}
 
@@ -224,7 +239,7 @@ jobs:
           cache: yarn
       - uses: ./.github/actions/install-deps
       - run: yarn workspace @recrest/app gen:installer-assets
-      - uses: actions/upload-artifact@v7
+      - uses: actions/upload-artifact@v7.0.2
         with:
           name: installer-assets-build
           path: app/src-tauri/installer-assets/build/
@@ -295,7 +310,7 @@ jobs:
     # manually (gh release upload) or by re-running the failed leg once fixed.
     continue-on-error: true
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@v7.0.1
         with:
           ref: ${{ needs.resolve.outputs.tag }}
 
@@ -320,7 +335,7 @@ jobs:
           toolchain: stable
           targets: ${{ matrix.rustTarget }}
 
-      - uses: Swatinem/rust-cache@6323deb102c322ba6fcbdcafc7e3dddab59af2b6 # v2.9.2
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
         with:
           workspaces: "./app/src-tauri -> target"
 

@@ -1,0 +1,118 @@
+# Dependency security gate for both halves of the app.
+#
+#   * JS:   scripts/security-audit-js.cjs (yarn.lock checked against OSV, which
+#           carries the GitHub Advisory Database + runtime/dev policy +
+#           expiring allowlist in .github/security/audit-allowlist.json)
+#   * Rust: cargo-deny `advisories` + `sources` (policy in
+#           app/src-tauri/deny.toml)
+#
+# WHEN IT RUNS
+#   - PRs and pushes to main/develop that touch a lockfile or manifest — a
+#     change that adds a known vulnerable dependency goes red before it merges;
+#   - weekly (Monday 03:00 CET) on a schedule — advisories are published
+#     against code that has not changed, so a green PR from last month says
+#     nothing about today. A failed
+#     scheduled run opens (or updates) one `security` issue so it cannot be
+#     missed in the Actions tab;
+#   - as a reusable workflow from release-tauri.yml, where it gates the build:
+#     no installer is produced from a tree with a known runtime advisory.
+#
+# v0.13.1 shipped with RustSec advisories that were already public at release
+# time (openssl, git2, rustls-webpki, quinn-proto). Nothing in CI looked, which
+# is what this workflow exists to prevent.
+name: 🛡️ Security audit
+
+on:
+  # PR/push runs are limited to changes that can alter the dependency graph or
+  # the policy — everything else cannot introduce a new advisory, and CI
+  # minutes are scarce. New advisories against unchanged code are caught by
+  # the weekly schedule and, at the latest, by the release gate.
+  pull_request:
+    types: [opened, synchronize, reopened]
+    paths: &dep-paths
+      - "yarn.lock"
+      - "**/package.json"
+      - "app/src-tauri/Cargo.lock"
+      - "app/src-tauri/Cargo.toml"
+      - "app/src-tauri/deny.toml"
+      - ".github/security/**"
+      - "scripts/security-audit-js.cjs"
+      - ".github/workflows/security.yml"
+  push:
+    branches: [main, develop]
+    paths: *dep-paths
+  # Weekly, Monday 02:00 UTC = 03:00 CET / 04:00 CEST (cron has no time zone).
+  schedule:
+    - cron: "0 2 * * 1"
+  workflow_dispatch:
+  workflow_call:
+    inputs:
+      ref:
+        description: "Git ref to audit (the release tag when called from release-tauri.yml)."
+        type: string
+        required: false
+        default: ""
+
+permissions:
+  contents: read
+
+concurrency:
+  group: security-${{ github.workflow }}-${{ github.ref }}-${{ github.event_name }}
+  cancel-in-progress: true
+
+jobs:
+  js:
+    name: JS dependencies (OSV)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          ref: ${{ inputs.ref }}
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+      # The gate parses yarn.lock as text — no install needed, so no
+      # postinstall/lifecycle scripts of the very packages under audit run here.
+      - name: Audit
+        run: node scripts/security-audit-js.cjs
+
+  rust:
+    name: Rust dependencies (cargo-deny)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          ref: ${{ inputs.ref }}
+      - uses: EmbarkStudios/cargo-deny-action@3c6349835b2b7b196a839186cb8b78e02f7b5f25 # v2.1.1
+        with:
+          manifest-path: app/src-tauri/Cargo.toml
+          command: check advisories sources
+
+  report:
+    name: Open issue on scheduled failure
+    needs: [js, rust]
+    if: failure() && github.event_name == 'schedule'
+    runs-on: ubuntu-latest
+    permissions:
+      issues: write
+    steps:
+      - name: Create or update the security issue
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          set -euo pipefail
+          title="Security audit failing on default branch"
+          body="The scheduled dependency audit failed: ${RUN_URL}
+
+          A new advisory affects a dependency we ship or build with. Fix it on a \`hotfix/\` branch off \`main\` and cut a patch release (see SECURITY.md → Dependency vulnerabilities). Close this issue once the audit is green again."
+          gh label create security --repo "$REPO" --color B60205 --description "Security-relevant" 2>/dev/null || true
+          existing=$(gh issue list --repo "$REPO" --state open --label security --search "\"$title\" in:title" --json number --jq '.[0].number // empty')
+          if [ -n "$existing" ]; then
+            gh issue comment "$existing" --repo "$REPO" --body "Still failing: ${RUN_URL}"
+          else
+            gh issue create --repo "$REPO" --title "$title" --label security --body "$body"
+          fi

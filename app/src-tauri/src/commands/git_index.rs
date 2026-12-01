@@ -728,7 +728,11 @@ mod tests {
     fn stash_then_pop_round_trips() {
         let tr = TempRepo::init();
         tr.commit_file("a.txt", "one", "init");
-        tr.write_file("a.txt", "two");
+        // Different length on purpose: "one" -> "two" within the same second
+        // leaves size and mtime identical, and libgit2's stat cache can then
+        // treat the popped file as unchanged (racy-git), which made this test
+        // flaky on CI.
+        tr.write_file("a.txt", "two, edited");
 
         stash_save_blocking(tr.dir.path(), Some("wip")).expect("stash");
         assert_eq!(
@@ -744,7 +748,7 @@ mod tests {
         stash_pop_blocking(tr.dir.path(), 0).expect("pop");
         assert_eq!(
             std::fs::read_to_string(tr.dir.path().join("a.txt")).unwrap(),
-            "two",
+            "two, edited",
             "changes must be restored after pop",
         );
     }

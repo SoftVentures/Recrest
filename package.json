@@ -1,6 +1,6 @@
 {
   "name": "recrest",
-  "version": "0.13.1",
+  "version": "0.13.4",
   "private": true,
   "description": "Recrest — A lightweight developer dashboard built with Tauri.",
   "license": "MIT",
@@ -43,21 +43,24 @@
     "rust:test:release": "cargo test --manifest-path app/src-tauri/Cargo.toml --release",
     "rust:clippy": "cargo clippy --manifest-path app/src-tauri/Cargo.toml --all-targets",
     "rust:clippy:strict": "cargo clippy --manifest-path app/src-tauri/Cargo.toml --all-targets -- -D warnings",
+    "security": "yarn security:js && yarn security:rust",
+    "security:js": "node scripts/security-audit-js.cjs",
+    "security:rust": "cargo deny --manifest-path app/src-tauri/Cargo.toml check advisories sources",
     "verify": "yarn typecheck && yarn lint && yarn test && yarn rust:check && yarn rust:test && yarn rust:clippy",
     "verify:release": "yarn verify && yarn rust:check:release && yarn rust:test:release",
     "prepare": "husky"
   },
   "devDependencies": {
-    "@commitlint/cli": "^21.0.2",
+    "@commitlint/cli": "^21.2.4",
     "@commitlint/config-conventional": "^21.0.2",
-    "@trivago/prettier-plugin-sort-imports": "^6.0.2",
+    "@trivago/prettier-plugin-sort-imports": "^6.0.3",
     "husky": "^9.1.6",
-    "lint-staged": "^17.0.7",
-    "prettier": "^3.3.3",
+    "lint-staged": "^17.6.2",
+    "prettier": "^3.10.1",
     "typescript": "^6.0.3"
   },
   "resolutions": {
-    "@tauri-apps/api": "^2.11.0"
+    "@tauri-apps/api": "~2.12.0"
   },
   "repository": {
     "type": "git",
@@ -80,12 +83,12 @@
     ]
   },
   "engines": {
-    "node": "22.22.3",
+    "node": "22.23.5",
     "yarn": "1.22.22"
   },
   "packageManager": "yarn@1.22.22",
   "volta": {
-    "node": "22.22.3",
+    "node": "22.23.5",
     "yarn": "1.22.22"
   }
 }

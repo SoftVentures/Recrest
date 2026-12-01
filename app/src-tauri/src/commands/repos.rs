@@ -357,6 +357,7 @@ fn collect_recent_commits(
         let author = commit.author();
         let email = author
             .email()
+            .ok()
             .map(|s| s.trim().to_string())
             .filter(|s| !s.is_empty());
         let display_name = author.name().unwrap_or("unknown").to_string();
@@ -364,7 +365,7 @@ fn collect_recent_commits(
             crate::git::author_normalize::signature_key(&display_name, email.as_deref());
         out.push(RecentCommitDto {
             sha: commit.id().to_string(),
-            summary: commit.summary().unwrap_or("").to_string(),
+            summary: commit.summary().ok().flatten().unwrap_or("").to_string(),
             author: display_name,
             author_email: email,
             signature_key,
@@ -436,6 +437,7 @@ pub fn collect_commits_range(
         let author = commit.author();
         let email = author
             .email()
+            .ok()
             .map(|s| s.trim().to_string())
             .filter(|s| !s.is_empty());
         let display_name = author.name().unwrap_or("unknown").to_string();
@@ -443,7 +445,7 @@ pub fn collect_commits_range(
             crate::git::author_normalize::signature_key(&display_name, email.as_deref());
         batch.push(RecentCommitDto {
             sha: commit.id().to_string(),
-            summary: commit.summary().unwrap_or("").to_string(),
+            summary: commit.summary().ok().flatten().unwrap_or("").to_string(),
             author: display_name,
             author_email: email,
             signature_key,

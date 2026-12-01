@@ -4,12 +4,7 @@
 export type Platform = "macos" | "linux" | "windows";
 
 export type IdeId =
-  | "vscode"
-  | "vscode-insiders"
-  | "cursor"
-  | "webstorm"
-  | "idea"
-  | "jetbrains-toolbox";
+  "vscode" | "vscode-insiders" | "cursor" | "webstorm" | "idea" | "jetbrains-toolbox";
 
 export interface IdeDefinition {
   id: IdeId;

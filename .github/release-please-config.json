@@ -4,7 +4,9 @@
   "pull-request-title-pattern": "release: ${version}",
   "include-v-in-tag": true,
   "include-component-in-tag": false,
-  "separate-pull-requests": false,
+  "separate-pull-requests": true,
+  "draft": true,
+  "force-tag-creation": true,
   "packages": {
     ".": {
       "package-name": "recrest",

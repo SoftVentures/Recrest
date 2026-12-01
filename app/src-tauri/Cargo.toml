@@ -1,6 +1,6 @@
 [package]
 name = "recrest"
-version = "0.13.1" # x-release-please-version
+version = "0.13.4" # x-release-please-version
 description = "Recrest — A lightweight developer dashboard"
 authors = ["SoftVentures"]
 edition = "2021"
@@ -27,35 +27,35 @@ path = "src/main.rs"
 tauri-build = { version = "2.5", features = [] }
 
 [dependencies]
-tauri = { version = "2.9", features = ["macos-private-api", "tray-icon", "image-png"] }
-tauri-plugin-opener = "2.2"
-tauri-plugin-store = "2.4"
-tauri-plugin-notification = "2.2"
-tauri-plugin-os = "2.3"
-tauri-plugin-shell = "2.3"
-tauri-plugin-autostart = "2.5"
-tauri-plugin-updater = "2.9"
-tauri-plugin-deep-link = "2.4"
-tauri-plugin-process = "2.3"
-tauri-plugin-single-instance = "2.3"
-tauri-plugin-dialog = "2.3"
+tauri = { version = "2.12", features = ["macos-private-api", "tray-icon", "image-png"] }
+tauri-plugin-opener = "2.7"
+tauri-plugin-store = "2.5"
+tauri-plugin-notification = "2.8"
+tauri-plugin-os = "2.4"
+tauri-plugin-shell = "2.6"
+tauri-plugin-autostart = "2.7"
+tauri-plugin-updater = "2.14.1"
+tauri-plugin-deep-link = "2.6"
+tauri-plugin-process = "2.4"
+tauri-plugin-single-instance = "2.5"
+tauri-plugin-dialog = "2.8"
 # Persists window size / position (→ monitor) / maximized / fullscreen across
 # restarts, cross-platform. Auto-saves on exit, restores on launch.
-tauri-plugin-window-state = "2.4"
+tauri-plugin-window-state = "2.5"
 # Native vibrancy / blurred backdrop. On macOS we always apply HudWindow
 # vibrancy on startup — when the active theme uses an opaque background it's
 # simply invisible; the Glassy theme renders translucent surfaces so the
 # vibrancy shows through. On Windows we apply Acrylic for the same reason.
 # Linux has no compositor blur, so Glassy falls back to a semi-transparent
 # surface without blur — documented as a platform limitation.
-window-vibrancy = "0.8"
+window-vibrancy = "0.8.1"
 sentry = "0.49"
 os_info = "3"
 serde = { version = "1.0", features = ["derive"] }
 serde_json = "1.0"
 thiserror = "2.0"
 tokio = { version = "1.40", features = ["rt-multi-thread", "macros", "sync", "time", "fs", "process", "io-util"] }
-git2 = { version = "0.19", default-features = false, features = ["vendored-libgit2", "vendored-openssl", "https", "ssh", "ssh_key_from_memory"] }
+git2 = { version = "0.21", default-features = false, features = ["vendored-libgit2", "vendored-openssl", "https", "ssh"] }
 notify = "8.2"
 notify-debouncer-full = "0.7"
 reqwest = { version = "0.12", features = ["json", "rustls-tls"], default-features = false }
@@ -152,10 +152,10 @@ plist = "1"
 # Direct notify-rust use on Linux so we can attach the Recrest icon name +
 # image-path hint that dunst/Plasma/GNOME need to display the app logo
 # on toasts. The Tauri notification plugin doesn't expose those fields.
-notify-rust = { version = "4", features = [] }
+notify-rust = { version = "4.18.2", features = [] }
 # Phase 6 discovery — parses freedesktop `.desktop` entries to find installed
 # terminals and IDEs. Pure Rust, no native linking.
-freedesktop-desktop-entry = "0.8"
+freedesktop-desktop-entry = "0.8.4"
 
 [dev-dependencies]
 # Phase 3 backend test harness: throwaway git repos + mocked provider HTTP.

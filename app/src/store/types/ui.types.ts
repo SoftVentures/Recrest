@@ -3,13 +3,7 @@ import type { InstallChannel } from "@recrest/shared";
 import type { SaveSeqTracked } from "@/store/reducers/saveSettingsSeq";
 
 export type ActiveView =
-  | "dashboard"
-  | "repos"
-  | "merge-requests"
-  | "dirty"
-  | "branches"
-  | "activity"
-  | "settings";
+  "dashboard" | "repos" | "merge-requests" | "dirty" | "branches" | "activity" | "settings";
 
 export interface UpdaterBannerState {
   version: string;
