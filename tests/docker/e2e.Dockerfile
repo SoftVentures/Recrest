@@ -43,14 +43,14 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
         xvfb \
     && rm -rf /var/lib/apt/lists/*
 
-# Node 22.20.0 — `engines.node` in package.json + check-node.cjs enforce
+# Node 22.23.5 — `engines.node` in package.json + check-node.cjs enforce
 # exact match. NodeSource only ships the latest 22.x, so install Node from
 # the upstream tarball at the pinned version. The tarball name uses Node's
 # own arch suffix (`x64` / `arm64`) which differs from Docker's TARGETARCH
 # (`amd64` / `arm64`) — map explicitly so the right binary lands on the
 # right host.
 ARG TARGETARCH
-ARG NODE_VERSION=22.20.0
+ARG NODE_VERSION=22.23.5
 RUN case "${TARGETARCH}" in \
         amd64) NODE_ARCH=x64 ;; \
         arm64) NODE_ARCH=arm64 ;; \

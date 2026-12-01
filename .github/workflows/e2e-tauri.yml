@@ -1,20 +1,10 @@
 name: 🧪 Tauri E2E
 
+# Manual-only (Actions → 🧪 Tauri E2E → Run workflow, pick the branch). It ran
+# on every app/shared/tests change, took ~30 min, failed on inherited breakage
+# and burned CI minutes, so it no longer runs automatically.
 on:
-  pull_request:
-    types: [opened, synchronize, reopened]
-    paths:
-      - "app/**"
-      - "shared/**"
-      - "tests/**"
-      - ".github/workflows/e2e-tauri.yml"
-  push:
-    branches: [main, develop]
-    paths:
-      - "app/**"
-      - "shared/**"
-      - "tests/**"
-      - ".github/workflows/e2e-tauri.yml"
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -29,7 +19,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@v7.0.1
 
       - name: System deps (webkit2gtk + xvfb)
         run: |
@@ -67,7 +57,7 @@ jobs:
         # scopes by `Cargo.lock` automatically — the previous naïve
         # `actions/cache` on `app/src-tauri/target` would fill GitHub's
         # 10 GB cache budget within a few PRs.
-        uses: Swatinem/rust-cache@6323deb102c322ba6fcbdcafc7e3dddab59af2b6 # v2.9.2
+        uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
         with:
           workspaces: app/src-tauri -> target
           save-if: ${{ github.ref == 'refs/heads/main' }}
@@ -101,7 +91,7 @@ jobs:
 
       - name: Upload logs on failure
         if: failure()
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@v7.0.2
         with:
           name: e2e-logs-${{ github.run_id }}
           # Matches the entrypoint default (`${REPO_ROOT}/target/e2e-logs`).

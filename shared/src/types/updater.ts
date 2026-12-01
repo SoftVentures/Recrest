@@ -21,12 +21,7 @@ export type { AutoUpdateMode } from "./settings.js";
  * - `unknown` — unclassifiable; treated as not self-updating.
  */
 export type InstallChannel =
-  | "appImage"
-  | "flatpak"
-  | "snap"
-  | "systemPackage"
-  | "bundle"
-  | "unknown";
+  "appImage" | "flatpak" | "snap" | "systemPackage" | "bundle" | "unknown";
 
 export interface UpdaterAvailableEvent {
   /** The version the backend considers "latest". */

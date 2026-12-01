@@ -67,11 +67,7 @@ export const BrandName = styled(Typography)(({ theme }) => ({
  *  credentials whose validity we could not confirm used to render identical to
  *  `connected`, so a failed verification was invisible. */
 export type StatusPillTone =
-  | "connected"
-  | "disconnected"
-  | "invalid"
-  | "unreachable"
-  | "self-hosted";
+  "connected" | "disconnected" | "invalid" | "unreachable" | "self-hosted";
 
 const PILL_TONES: Record<Exclude<StatusPillTone, "disconnected">, [StatusTone, number]> = {
   connected: [StatusTone.SUCCESS, 18],

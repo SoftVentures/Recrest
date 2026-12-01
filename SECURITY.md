@@ -36,7 +36,7 @@ Please include as much of the following as you can:
 
 Known vulnerabilities in the dependencies we ship are treated like our own bugs.
 
-- **Detection.** `.github/workflows/security.yml` audits the JS (`yarn audit`) and Rust (`cargo-deny`, RustSec) dependency trees on every PR that touches a lockfile or manifest, weekly on Monday morning, and as a hard gate in the release workflow — no installer is built from a tree with a known runtime advisory. A failing scheduled run opens a `security` issue. Run the same checks locally with `yarn security`.
+- **Detection.** `.github/workflows/security.yml` audits the JS (`yarn.lock` against [OSV](https://osv.dev), which includes the GitHub Advisory Database) and Rust (`cargo-deny`, RustSec) dependency trees on every PR that touches a lockfile or manifest, weekly on Monday morning, and as a hard gate in the release workflow — no installer is built from a tree with a known runtime advisory. A failing scheduled run opens a `security` issue. Run the same checks locally with `yarn security`.
 - **Policy.** Any advisory in a runtime dependency (app bundle or Rust binary) blocks, whatever its severity. Dev-only tooling blocks at high/critical and warns below.
 - **Response.** A runtime advisory with a fix available gets a `hotfix/` branch off `main` and a patch release: within **7 days** for High/Critical, with the next regular release otherwise.
 - **Exceptions.** If no fix exists yet, the advisory is accepted explicitly — `.github/security/audit-allowlist.json` (JS, with an expiry date of at most 30 days) or `app/src-tauri/deny.toml` `[advisories].ignore` (Rust, with a reason and review date). Exceptions are re-checked at every release.

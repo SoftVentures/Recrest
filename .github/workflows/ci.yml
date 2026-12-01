@@ -37,7 +37,7 @@ jobs:
     runs-on: ubuntu-latest
     if: github.event_name == 'pull_request'
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@v7.0.1
         with:
           fetch-depth: 0
           ref: ${{ github.event.pull_request.head.sha }}
@@ -79,7 +79,7 @@ jobs:
     name: Guard tauri devtools feature
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@v7.0.1
       - name: Guard against `devtools` Cargo feature on tauri
         run: |
           if grep -E 'tauri\s*=\s*\{[^}]*features\s*=\s*\[[^]]*devtools[^]]*\]' app/src-tauri/Cargo.toml; then
@@ -104,7 +104,7 @@ jobs:
     name: Version sync
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@v7.0.1
       - name: Assert every version-bearing file matches the root package.json
         shell: bash
         run: |
@@ -168,7 +168,7 @@ jobs:
     name: Typecheck
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@v7.0.1
       - uses: actions/setup-node@v7
         with:
           node-version-file: .nvmrc
@@ -180,7 +180,7 @@ jobs:
     name: Lint
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@v7.0.1
       - uses: actions/setup-node@v7
         with:
           node-version-file: .nvmrc
@@ -192,7 +192,7 @@ jobs:
     name: Prettier
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@v7.0.1
       - uses: actions/setup-node@v7
         with:
           node-version-file: .nvmrc
@@ -204,7 +204,7 @@ jobs:
     name: Unit tests
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@v7.0.1
       - uses: actions/setup-node@v7
         with:
           node-version-file: .nvmrc
@@ -215,65 +215,17 @@ jobs:
       - run: yarn test:coverage
       - name: Upload coverage report
         if: always()
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@v7.0.2
         with:
           name: app-coverage
           path: app/coverage
-          retention-days: 7
-
-  e2e:
-    name: Playwright E2E (optional)
-    # ADVISORY, NOT GATING — and the two halves of that are wired in two
-    # different places, so changing one alone does nothing:
-    #   * `continue-on-error: true` below keeps this job's failure from failing
-    #     the workflow run;
-    #   * `e2e` is deliberately absent from `ci-pass`'s `needs:` list, which is
-    #     the aggregate check Branch Protection actually requires.
-    # Consequence to be honest about: no Playwright spec in `tests/` can turn a
-    # PR red today. Reason it stays that way for now: the suite fails with
-    # pre-existing failures across all seven projects and has been red on `main`
-    # too, so requiring it would block unrelated work on inherited breakage.
-    # Triaging those failures and promoting this job to required is tracked in
-    # `docs/plans/09-bug-audit-remediation.md`. Until then, verify new specs
-    # locally — see `tests/CLAUDE.md`.
-    #
-    # Ubuntu 24.04 is required: Playwright 1.59 ships a WebKit build that
-    # links against libgtk-4, libavif.so.13, libmanette, libhyphen — none of
-    # which are available on the 22.04 image, so `browserType.launch` dies
-    # with "Host system is missing dependencies" before a single test runs.
-    runs-on: ubuntu-24.04
-    continue-on-error: true
-    steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
-        with:
-          node-version-file: .nvmrc
-          cache: yarn
-      - uses: ./.github/actions/install-deps
-      - uses: ./.github/actions/seed-env
-      # Split install-deps from browser install: in Playwright 1.59 the
-      # `--with-deps` flag silently skips the apt-get step when the workspace
-      # is invoked via `yarn workspace`, leaving WebKit without its GTK-4 /
-      # flite / hyphen / manette bundle. Running install-deps directly under
-      # sudo fixes it for real.
-      - name: Install Playwright system deps
-        run: sudo yarn workspace @recrest/tests exec playwright install-deps
-      - name: Install Playwright browsers
-        run: yarn workspace @recrest/tests exec playwright install
-      - run: yarn test:e2e
-      - name: Upload Playwright report on failure
-        if: failure()
-        uses: actions/upload-artifact@v7
-        with:
-          name: playwright-report
-          path: tests/playwright-report
           retention-days: 7
 
   storybook:
     name: Storybook build
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@v7.0.1
       - uses: actions/setup-node@v7
         with:
           node-version-file: .nvmrc
@@ -285,7 +237,7 @@ jobs:
     name: Web production build
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@v7.0.1
       - uses: actions/setup-node@v7
         with:
           node-version-file: .nvmrc
@@ -302,7 +254,7 @@ jobs:
     name: Landingpage production build
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@v7.0.1
       - uses: actions/setup-node@v7
         with:
           node-version-file: .nvmrc
@@ -313,8 +265,7 @@ jobs:
   # Aggregate required-status-check referenced by Branch Protection.
   # Keeps the protection rule stable even if we rename or split jobs above.
   #
-  # `e2e` is deliberately NOT in this list — see the note on that job. Adding it
-  # is what "make Playwright gating" means; nothing else has to change.
+  # Playwright E2E lives in e2e-playwright.yml (manual-only, never gating).
   ci-pass:
     name: CI pass
     runs-on: ubuntu-latest

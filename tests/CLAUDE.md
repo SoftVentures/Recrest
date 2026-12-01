@@ -60,7 +60,7 @@ Outside the Tauri runtime `invoke()` throws `tauri-ipc-unavailable`. In `dev:web
 
 ## Visual work — three different things, don't mix them up
 
-**Advisory pixel-diff, landing only.** `src/e2e/landing/10-responsive.spec.ts` uses `toHaveScreenshot` with deterministic content (fixed date-free copy, `animations: "disabled"`). It runs in `ci.yml::e2e` and its baselines are pinned to Chromium-on-Linux. Advisory, not gating — see the CI section below.
+**Advisory pixel-diff, landing only.** `src/e2e/landing/10-responsive.spec.ts` uses `toHaveScreenshot` with deterministic content (fixed date-free copy, `animations: "disabled"`). It runs in the manual `e2e-playwright.yml` workflow and its baselines are pinned to Chromium-on-Linux. Advisory, not gating — see the CI section below.
 
 **Local pixel-diff for the app.** `src/e2e/app/14-visual.spec.ts` does the same for the app's main routes (also advisory — it never runs in CI at all), masking the volatile regions (relative timestamps, sparklines, dirty counts). It **skips itself when `CI` is set** and its baselines are deliberately uncommitted, because they are per-platform — a `*-win32.png` baseline says nothing about a Linux runner. Run it locally, refresh with `yarn test:e2e:update-snapshots` only after reviewing the change by eye.
 
@@ -72,6 +72,6 @@ If you add a route or a settings tab, add it to the tour — that spec is the on
 
 CI runs with `CI=1`, so `reuseExistingServer: false`, 2 retries, HTML + github reporters, and `forbidOnly`. Failing runs upload `../.screenshots/playwright/` as a build artifact.
 
-**No Playwright spec gates a merge right now.** The job is `ci.yml::e2e`, named "Playwright E2E (optional)"; it carries `continue-on-error: true` and is deliberately absent from the `ci-pass` `needs:` list that Branch Protection references. So a red spec is visible in the Checks tab but cannot block a PR. This is a holding position, not an oversight: the job currently fails with pre-existing failures across all seven projects and has been failing on `main` as well, so promoting it to required would block unrelated work on inherited breakage. **Triaging those failures and making `e2e` gating is tracked in `docs/plans/09-bug-audit-remediation.md`.**
+**No E2E suite runs automatically.** Playwright (`.github/workflows/e2e-playwright.yml`) and Tauri E2E (`.github/workflows/e2e-tauri.yml`) are manual-only: Actions → workflow → Run workflow, pick the branch. Neither gates a merge. Both used to run on every PR/push, took up to 30 min, were red on pre-existing failures across all projects (on `main` too) and ate CI minutes. **Triaging those failures is tracked in `docs/plans/09-bug-audit-remediation.md`.**
 
 Practical consequence while that is true: a new spec is only as verified as the run you did yourself. Run new app specs locally against the dev server (`PW_HEADLESS=1 yarn workspace @recrest/tests test:e2e --project=app-desktop <spec>`) and confirm the assertion fails when the fix under test is reverted — CI will not do it for you.

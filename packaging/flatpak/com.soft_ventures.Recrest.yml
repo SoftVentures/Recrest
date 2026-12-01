@@ -9,7 +9,7 @@ id: com.soft_ventures.Recrest
 # runtime is not a cosmetic change — verify webkit2gtk-4.1 is present first, or
 # the build fails at link time.
 runtime: org.gnome.Platform
-runtime-version: '47'
+runtime-version: "47"
 sdk: org.gnome.Sdk
 
 sdk-extensions:
@@ -229,7 +229,7 @@ modules:
 
       # `--ignore-engines` is required even though the .yarnrc above was
       # replaced: package.json pins `engines.node` to an exact patch version
-      # (22.22.3) and the node22 SDK extension ships a different one (22.23.1 as
+      # (22.23.5) and the node22 SDK extension ships a different one (22.23.1 as
       # of freedesktop 24.08), which yarn rejects outright — verified, the build
       # dies with "The engine node is incompatible with this module". The AUR
       # PKGBUILDs pass the same flag for the same reason.

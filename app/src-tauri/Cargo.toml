@@ -28,20 +28,20 @@ tauri-build = { version = "2.5", features = [] }
 
 [dependencies]
 tauri = { version = "2.12", features = ["macos-private-api", "tray-icon", "image-png"] }
-tauri-plugin-opener = "2.2"
-tauri-plugin-store = "2.4"
-tauri-plugin-notification = "2.2"
-tauri-plugin-os = "2.3"
-tauri-plugin-shell = "2.3"
-tauri-plugin-autostart = "2.5"
+tauri-plugin-opener = "2.7"
+tauri-plugin-store = "2.5"
+tauri-plugin-notification = "2.8"
+tauri-plugin-os = "2.4"
+tauri-plugin-shell = "2.6"
+tauri-plugin-autostart = "2.7"
 tauri-plugin-updater = "2.14.1"
-tauri-plugin-deep-link = "2.4"
-tauri-plugin-process = "2.3"
-tauri-plugin-single-instance = "2.3"
-tauri-plugin-dialog = "2.3"
+tauri-plugin-deep-link = "2.6"
+tauri-plugin-process = "2.4"
+tauri-plugin-single-instance = "2.5"
+tauri-plugin-dialog = "2.8"
 # Persists window size / position (→ monitor) / maximized / fullscreen across
 # restarts, cross-platform. Auto-saves on exit, restores on launch.
-tauri-plugin-window-state = "2.4"
+tauri-plugin-window-state = "2.5"
 # Native vibrancy / blurred backdrop. On macOS we always apply HudWindow
 # vibrancy on startup — when the active theme uses an opaque background it's
 # simply invisible; the Glassy theme renders translucent surfaces so the

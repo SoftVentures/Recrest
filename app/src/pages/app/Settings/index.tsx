@@ -57,14 +57,7 @@ const DeveloperTabLazy = import.meta.env.DEV
   : () => null;
 
 type TabId =
-  | "general"
-  | "accounts"
-  | "integrations"
-  | "git"
-  | "shortcuts"
-  | "storage"
-  | "about"
-  | "developer";
+  "general" | "accounts" | "integrations" | "git" | "shortcuts" | "storage" | "about" | "developer";
 
 interface TabDescriptor {
   id: TabId;
