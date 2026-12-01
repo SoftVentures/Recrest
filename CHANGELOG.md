@@ -2,6 +2,24 @@
 
 All notable changes to Recrest are documented here. Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versioning follows [SemVer](https://semver.org/spec/v2.0.0.html).
 
+## [0.13.3](https://github.com/SoftVentures/Recrest/compare/v0.13.2...v0.13.3) (2026-12-01)
+
+
+### Bug Fixes
+
+* **deps:** audit js dependencies against osv instead of yarn audit ([371759b](https://github.com/SoftVentures/Recrest/commit/371759b32be023516f7b9269819d76221ab35097))
+* **deps:** bump cross-spawn to 7.1.2 (windows command injection, GHSA-ghv9-86vm-4v8m, GHSA-w3gc-668g-rf8f) ([d229025](https://github.com/SoftVentures/Recrest/commit/d2290250484a7969bb0b4af4de3af90b07ee54c9))
+* **deps:** replace yanked sha2 0.11.2 ([371759b](https://github.com/SoftVentures/Recrest/commit/371759b32be023516f7b9269819d76221ab35097))
+* **deps:** update node to 22.23.5 ([371759b](https://github.com/SoftVentures/Recrest/commit/371759b32be023516f7b9269819d76221ab35097))
+* **deps:** upgrade dev tooling with published advisories (webdriverio 10, jimp, storybook, vite, vitest, undici and transitives) ([371759b](https://github.com/SoftVentures/Recrest/commit/371759b32be023516f7b9269819d76221ab35097))
+
+
+### Maintenance
+
+* **deps:** roll up dependabot npm, cargo and github actions updates ([371759b](https://github.com/SoftVentures/Recrest/commit/371759b32be023516f7b9269819d76221ab35097))
+* **lint:** fix new prettier and react-refresh findings ([371759b](https://github.com/SoftVentures/Recrest/commit/371759b32be023516f7b9269819d76221ab35097))
+* **packaging:** drop the flatpak package, its ci and the flathub link ([1d8b3e7](https://github.com/SoftVentures/Recrest/commit/1d8b3e731769d932ef1a104f06196adea6ad94a0))
+
 ## [0.13.2](https://github.com/SoftVentures/Recrest/compare/v0.13.1...v0.13.2) (2026-11-30)
 
 

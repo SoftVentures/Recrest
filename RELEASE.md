@@ -46,7 +46,7 @@
   comment-close sequence in here would end this comment early.)
 -->
 
-# Recrest 0.13.2 — Maintenance update <!-- x-release-please-version -->
+# Recrest 0.13.3 — Maintenance update <!-- x-release-please-version -->
 
 A maintenance release on top of the 0.13.2 security update. There are no new features and nothing to do after updating.
 
