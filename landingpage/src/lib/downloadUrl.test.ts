@@ -56,8 +56,8 @@ describe("getChannelsForOs — Windows", () => {
 describe("getChannelsForOs — Linux", () => {
   const channels = getChannelsForOs("linux", VERSION);
 
-  it("returns two downloadable files plus Flathub and the AUR command", () => {
-    expect(channels).toHaveLength(4);
+  it("returns two downloadable files plus the AUR command", () => {
+    expect(channels).toHaveLength(3);
     expect(files(channels)).toHaveLength(2);
   });
 
@@ -75,14 +75,9 @@ describe("getChannelsForOs — Linux", () => {
     expect(files(channels).some((c) => c.filename.endsWith(".AppImage"))).toBe(false);
   });
 
-  // Linked before the Flathub submission is accepted, so the channel is
-  // announced from the start. Dead until Flathub merges and builds — a known,
-  // accepted state.
-  it("links Flathub", () => {
-    const flathub = channels.find((c) => c.kind === "external");
-    expect(flathub && "url" in flathub ? flathub.url : undefined).toBe(
-      "https://flathub.org/apps/com.soft_ventures.Recrest",
-    );
+  // Flathub rejected the submission (generative-AI policy); no link to it.
+  it("does not link Flathub", () => {
+    expect(channels.some((c) => c.kind === "external")).toBe(false);
   });
 
   it("offers the AUR package as a command, not a download", () => {
