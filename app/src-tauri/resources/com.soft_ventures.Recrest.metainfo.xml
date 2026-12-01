@@ -92,26 +92,16 @@
   </requires>
 
   <releases>
-    <release version="0.13.3" date="2026-12-01" type="stable">
-      <url type="details">https://github.com/SoftVentures/Recrest/releases/tag/v0.13.3</url>
+    <release version="0.13.4" date="2026-12-01" type="stable" urgency="high">
+      <url type="details">https://github.com/SoftVentures/Recrest/releases/tag/v0.13.4</url>
       <description>
-        <p>Maintenance update with refreshed platform components and libraries.</p>
-        <ul>
-          <li>Updated system integrations for dialogs, notifications, autostart, deep links and window state</li>
-          <li>Refreshed UI, editor and routing libraries</li>
-          <li>Every dependency is checked against the GitHub Advisory Database before release</li>
-        </ul>
-      </description>
-    </release>
-    <release version="0.13.2" date="2026-11-30" type="stable" urgency="high">
-      <url type="details">https://github.com/SoftVentures/Recrest/releases/tag/v0.13.2</url>
-      <description>
-        <p>Security update: all bundled dependencies are on versions with published security fixes.</p>
+        <p>Security and maintenance update: all bundled dependencies are on versions with published security fixes.</p>
         <ul>
           <li>Safer installation of app updates</li>
           <li>TLS fixes for connections to GitHub, GitLab and Bitbucket, refreshed root certificates</li>
           <li>Fixed a cross-site-scripting issue when pasting into the comment editor</li>
           <li>Updated libgit2, OpenSSL and zlib</li>
+          <li>Updated system integrations for dialogs, notifications, autostart, deep links and window state</li>
         </ul>
       </description>
     </release>
