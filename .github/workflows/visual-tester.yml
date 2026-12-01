@@ -5,19 +5,15 @@ name: 📸 Visual Tester
 # per-OS so a reviewer can eyeball the real cross-platform rendering.
 #
 # Scope is deliberately the app, not the landing page: the landing page already
-# has its own pixel-diff spec (`10-responsive.spec.ts`, run by `ci.yml::e2e`),
+# has its own pixel-diff spec (`10-responsive.spec.ts`, run by the manual
+# `e2e-playwright.yml`),
 # and its baselines are pinned to Chromium-on-Linux, so running it here only
 # produced Windows/macOS font-diff noise that buried the app screenshots in the
 # artifact.
 #
-# NOTE — nothing about Playwright gates a merge today. `ci.yml::e2e` is named
-# "Playwright E2E (optional)", carries `continue-on-error: true` and is NOT in
-# the `ci-pass` needs list, so no spec in `tests/` can turn a PR red. That is a
-# deliberate holding position, not an oversight: the job currently fails with
-# pre-existing failures across all seven Playwright projects and has been red on
-# `main` too, so making it required would block unrelated work on inherited
-# breakage. Making it gating again is tracked in
-# `docs/plans/09-bug-audit-remediation.md` ("Landed after this document").
+# NOTE — nothing about Playwright gates a merge. The Playwright suite runs only
+# manually (`e2e-playwright.yml`); it fails with pre-existing failures across
+# all seven projects, tracked in `docs/plans/09-bug-audit-remediation.md`.
 #
 # This workflow captures, it does not compare. `99-visual-tour.spec.ts` writes
 # a screenshot per view unconditionally, so every run yields a complete set on
@@ -105,9 +101,8 @@ jobs:
 
       - name: Capture the app's views
         # Non-blocking on purpose: this workflow photographs, it does not judge.
-        # Playwright correctness lives in `ci.yml::e2e` — which is advisory as
-        # well (`continue-on-error`, absent from `ci-pass`; see the header note),
-        # so neither job gates a merge. A view that fails to load still uploads
+        # Playwright correctness lives in the manual `e2e-playwright.yml`, which
+        # does not gate a merge either (see the header note). A view that fails to load still uploads
         # its failure screenshot, which is exactly what a reviewer needs to see.
         # What DOES turn this job red is the capture-count assertion below.
         continue-on-error: true

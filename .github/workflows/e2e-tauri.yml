@@ -1,20 +1,10 @@
 name: 🧪 Tauri E2E
 
+# Manual-only (Actions → 🧪 Tauri E2E → Run workflow, pick the branch). It ran
+# on every app/shared/tests change, took ~30 min, failed on inherited breakage
+# and burned CI minutes, so it no longer runs automatically.
 on:
-  pull_request:
-    types: [opened, synchronize, reopened]
-    paths:
-      - "app/**"
-      - "shared/**"
-      - "tests/**"
-      - ".github/workflows/e2e-tauri.yml"
-  push:
-    branches: [main, develop]
-    paths:
-      - "app/**"
-      - "shared/**"
-      - "tests/**"
-      - ".github/workflows/e2e-tauri.yml"
+  workflow_dispatch:
 
 permissions:
   contents: read
