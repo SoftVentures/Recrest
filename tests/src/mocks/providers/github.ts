@@ -175,7 +175,7 @@ export function buildGithubApp(state: MockState): Express {
 
   // YAML content fetched per workflow to extract `workflow_dispatch.inputs`.
   // Base64-encoded (`encoding: base64`) per the Contents API contract.
-  app.get("/repos/:owner/:repo/contents/*", (req, res) => {
+  app.get("/repos/:owner/:repo/contents/*filePath", (req, res) => {
     const filePath = req.path.split("/contents/")[1] ?? "";
     const yaml = state.scenarios.github.workflowInputsRequired
       ? [
