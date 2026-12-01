@@ -26,3 +26,24 @@ jobs:
     outputs:
       release_created: ${{ steps.release.outputs.release_created }}
       tag_name: ${{ steps.release.outputs.tag_name }}
+
+  # A tag pushed with GITHUB_TOKEN does not trigger other workflows (GitHub's
+  # recursion guard), so `release-tauri.yml`'s `push: tags` never fires for a
+  # tag release-please created — v0.13.3 sat there with no build. A
+  # workflow_dispatch is the documented exception, so start the build
+  # explicitly. release-please creates the release as a draft (with
+  # force-tag-creation so the tag exists anyway); release-tauri replaces it
+  # with the real draft and its assets.
+  release-build:
+    needs: release-please
+    if: needs.release-please.outputs.release_created == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      actions: write
+    steps:
+      - name: Dispatch the release build
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+          TAG: ${{ needs.release-please.outputs.tag_name }}
+        run: gh workflow run release-tauri.yml --repo "$REPO" --ref main -f tag="$TAG"
