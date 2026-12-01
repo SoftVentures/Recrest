@@ -46,19 +46,19 @@
   comment-close sequence in here would end this comment early.)
 -->
 
-# Recrest 0.13.2 — Security update <!-- x-release-please-version -->
+# Recrest 0.13.2 — Maintenance update <!-- x-release-please-version -->
 
-A maintenance release that brings every bundled dependency up to date with published security fixes. There are no new features and nothing to do after updating. **Updating is recommended for everyone.**
+A maintenance release on top of the 0.13.2 security update. There are no new features and nothing to do after updating.
 
-## What was fixed
+## What changed
 
-- **Updates are installed more safely.** The component that unpacks downloaded updates had several published vulnerabilities around symlinks, file permissions and archive authentication. It is replaced by the fixed version.
-- **Connections to GitHub, GitLab and Bitbucket.** The TLS library behind every provider request had fixes for a downgrade of later connections, oversized allocations before the certificate is checked, and certificates from distrusted authorities being accepted. The bundled root certificates are refreshed too.
-- **Pasting and rendering PR text.** The editor used for comments had a cross-site-scripting issue when pasting content, and the HTML sanitiser and Markdown renderer had bypasses and slow-down bugs triggered by crafted text. All are on fixed versions.
-- **Local git operations** run on libgit2 1.9 via git2 0.21, which removes several memory-safety issues in the previous binding.
-- Further fixes in OpenSSL, zlib, HTTP/2, QUIC, URL parsing and routing libraries.
+- **Updated platform components.** The system integrations behind file dialogs, notifications, autostart, deep links, opening links and folders, window state and settings storage are on their current releases.
+- **Up-to-date libraries.** The UI framework, editor, icons, fonts and routing libraries are refreshed to their latest compatible versions.
+- **Build and supply-chain hardening.** Every dependency, including development tooling that never ships to you, is now checked against the GitHub Advisory Database before a release can be built.
 
-None of these were known to be exploited against Recrest. From this release on, every build is blocked automatically if a shipped dependency has a known vulnerability, and the dependency tree is re-checked weekly.
+## Coming from 0.13.1?
+
+This release also contains all fixes from 0.13.2: a hardened update installer, TLS fixes for connections to GitHub, GitLab and Bitbucket with refreshed root certificates, a fix for a cross-site-scripting issue when pasting into the comment editor, and updated libgit2, OpenSSL and zlib. **Updating is recommended for everyone.**
 
 ## Install
 

@@ -92,6 +92,17 @@
   </requires>
 
   <releases>
+    <release version="0.13.3" date="2026-12-01" type="stable">
+      <url type="details">https://github.com/SoftVentures/Recrest/releases/tag/v0.13.3</url>
+      <description>
+        <p>Maintenance update with refreshed platform components and libraries.</p>
+        <ul>
+          <li>Updated system integrations for dialogs, notifications, autostart, deep links and window state</li>
+          <li>Refreshed UI, editor and routing libraries</li>
+          <li>Every dependency is checked against the GitHub Advisory Database before release</li>
+        </ul>
+      </description>
+    </release>
     <release version="0.13.2" date="2026-11-30" type="stable" urgency="high">
       <url type="details">https://github.com/SoftVentures/Recrest/releases/tag/v0.13.2</url>
       <description>
