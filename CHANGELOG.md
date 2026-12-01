@@ -2,6 +2,13 @@
 
 All notable changes to Recrest are documented here. Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versioning follows [SemVer](https://semver.org/spec/v2.0.0.html).
 
+## [0.13.4](https://github.com/SoftVentures/Recrest/compare/v0.13.3...v0.13.4) (2026-12-01)
+
+
+### Documentation
+
+* **release:** ship the unpublished 0.13.2/0.13.3 content as 0.13.4 ([f5c8df0](https://github.com/SoftVentures/Recrest/commit/f5c8df06ab3c7893066c986a3483b514d2acf0bf))
+
 ## [0.13.3](https://github.com/SoftVentures/Recrest/compare/v0.13.2...v0.13.3) (2026-12-01)
 
 
