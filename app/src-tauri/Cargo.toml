@@ -57,7 +57,7 @@ thiserror = "2.0"
 tokio = { version = "1.40", features = ["rt-multi-thread", "macros", "sync", "time", "fs", "process", "io-util"] }
 git2 = { version = "0.21", default-features = false, features = ["vendored-libgit2", "vendored-openssl", "https", "ssh"] }
 notify = "8.2"
-notify-debouncer-full = "0.7"
+notify-debouncer-full = "0.8"
 reqwest = { version = "0.12", features = ["json", "rustls-tls"], default-features = false }
 # `sync-secret-service`, NOT `linux-native`. `linux-native` is the kernel
 # keyutils store, which the crate documents as "not persistent across reboots or
@@ -79,7 +79,7 @@ keyring = { version = "3.5", features = [
   "crypto-rust",
 ] }
 url = "2.5"
-dirs = "6.0"
+dirs = "7.0"
 zeroize = "1"
 anyhow = "1.0"
 async-trait = "0.1"
@@ -127,7 +127,7 @@ ignore = "0.4.26"
 # instead of the parent process (e.g. powershell.exe in dev). The richer
 # `windows` crate is needed (vs `windows-sys`) because `SetWindowSubclass`
 # lives in the Win32 ABI helpers and we want safe HWND/LPARAM wrappers.
-windows = { version = "0.62", features = ["Win32_UI_WindowsAndMessaging", "Win32_UI_Shell", "Win32_UI_Controls", "Win32_Foundation", "Win32_Graphics_Gdi", "Win32_Graphics_Dwm", "Win32_System_Registry"] }
+windows = { version = "0.101", features = ["Win32_UI_WindowsAndMessaging", "Win32_UI_Shell", "Win32_UI_Controls", "Win32_Foundation", "Win32_Graphics_Gdi", "Win32_Graphics_Dwm", "Win32_System_Registry"] }
 # Phase 6 discovery — scans `HKLM/HKCU\Software\Microsoft\Windows\CurrentVersion\App Paths`
 # for installed editors and terminals. Pure Rust, no native linking.
 winreg = "0.56"
