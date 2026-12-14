@@ -17,7 +17,7 @@ jobs:
       # re-pointed `@v5` tag would be a direct path into the release pipeline.
       # Dependabot's `github-actions` ecosystem keeps the SHA and the trailing
       # version comment in sync.
-      - uses: googleapis/release-please-action@45996ed1f6d02564a971a2fa1b5860e934307cf7 # v5.0.0
+      - uses: googleapis/release-please-action@668c1de704f17c706ec89857d41bc761a4835d9a # v5.0.2
         id: release
         with:
           config-file: .github/release-please-config.json
