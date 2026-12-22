@@ -53,14 +53,17 @@
   "devDependencies": {
     "@commitlint/cli": "^21.2.4",
     "@commitlint/config-conventional": "^21.3.0",
-    "@trivago/prettier-plugin-sort-imports": "^6.0.3",
+    "@trivago/prettier-plugin-sort-imports": "^7.0.0",
     "husky": "^9.1.6",
     "lint-staged": "^17.7.0",
     "prettier": "^3.10.3",
     "typescript": "^6.0.3"
   },
   "resolutions": {
-    "@tauri-apps/api": "~2.12.0"
+    "@tauri-apps/api": "~2.13.0",
+    "parse5": "^8.1.1",
+    "parse5-htmlparser2-tree-adapter": "^8.0.2",
+    "parse5-parser-stream": "^8.1.1"
   },
   "repository": {
     "type": "git",
