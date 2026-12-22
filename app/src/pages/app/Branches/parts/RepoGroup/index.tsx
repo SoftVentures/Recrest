@@ -5,6 +5,7 @@ import { styled } from "@mui/material/styles";
 
 import { TauriCommand } from "@recrest/shared";
 
+import type { TFunction } from "i18next";
 import { ChevronDown, RefreshCw } from "lucide-react";
 
 import RepoAvatar from "@/components/atoms/avatars/RepoAvatar";
@@ -32,7 +33,7 @@ export interface RepoGroupProps {
   group: BranchesByRepo;
   stateFor: (key: string) => ActionFeedbackState;
   run: (key: string, cmd: string, args: Record<string, unknown>, okMsg: string) => Promise<void>;
-  t: (key: string, opts?: Record<string, unknown>) => string;
+  t: TFunction;
 }
 
 export function RepoGroup({ group, stateFor, run, t }: RepoGroupProps) {

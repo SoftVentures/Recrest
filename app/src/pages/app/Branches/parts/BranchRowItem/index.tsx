@@ -7,6 +7,7 @@ import { styled } from "@mui/material/styles";
 
 import { type BranchInfo, TauriCommand } from "@recrest/shared";
 
+import type { TFunction } from "i18next";
 import { ArrowDown, ArrowUp, GitBranch as BranchIcon, Trash2 } from "lucide-react";
 
 import GeneralIconButton, {
@@ -30,7 +31,7 @@ export interface BranchRowItemProps {
   branch: BranchInfo;
   stateFor: (key: string) => ActionFeedbackState;
   run: (key: string, cmd: string, args: Record<string, unknown>, okMsg: string) => Promise<void>;
-  t: (key: string, opts?: Record<string, unknown>) => string;
+  t: TFunction;
 }
 
 export function BranchRowItem({ repo, branch: b, stateFor, run, t }: BranchRowItemProps) {
