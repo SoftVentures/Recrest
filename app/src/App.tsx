@@ -13,7 +13,7 @@ import RepoDetailPage from "@/pages/app/RepoDetail";
 import ReposPage from "@/pages/app/Repos";
 import SettingsPage from "@/pages/app/Settings";
 
-// Vite injects BASE_URL from `build.base` ("/" in Tauri/dev, "/Recrest/demo/"
+// Vite injects BASE_URL from `build.base` ("/" in Tauri/dev, "/demo/"
 // in the landingpage live-demo build). Strip the trailing slash; an empty
 // basename must be `undefined` for react-router.
 const routerBasename = import.meta.env.BASE_URL.replace(/\/+$/, "") || undefined;

@@ -1,0 +1,36 @@
+<!doctype html>
+<!--
+  Redirect stub for the retired GitHub Pages URL
+  (https://softventures.github.io/Recrest/). The landingpage now lives at
+  https://recrest.soft-ventures.com — see wrangler.jsonc.
+
+  GitHub Pages cannot answer with a real 301, so this is the next best thing:
+  an instant meta refresh (which Google treats as a permanent redirect), a
+  canonical pointing at the new origin, and a script that keeps the path, query
+  and hash so deep links (`/Recrest/demo/`, `#privacy`, …) land on the same
+  spot. Deployed by the `redirect-github-pages` job in
+  .github/workflows/deploy-landingpage.yml; served for every path because the
+  same file is also uploaded as 404.html.
+-->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Recrest has moved to recrest.soft-ventures.com</title>
+    <link rel="canonical" href="https://recrest.soft-ventures.com/" />
+    <meta http-equiv="refresh" content="0; url=https://recrest.soft-ventures.com/" />
+    <script>
+      (function () {
+        var path = location.pathname.replace(/^\/Recrest(?=\/|$)/, "") || "/";
+        location.replace(
+          "https://recrest.soft-ventures.com" + path + location.search + location.hash,
+        );
+      })();
+    </script>
+  </head>
+  <body>
+    <p>
+      Recrest has moved to
+      <a href="https://recrest.soft-ventures.com/">recrest.soft-ventures.com</a>.
+    </p>
+  </body>
+</html>

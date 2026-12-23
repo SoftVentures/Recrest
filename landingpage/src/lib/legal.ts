@@ -3,7 +3,7 @@
  * last reviewed. Bump this whenever the legal copy changes — the BFSG /
  * EU 2016/2102 accessibility statement legally requires a creation/review date.
  */
-export const LEGAL_LAST_REVIEWED = "2026-06-11";
+export const LEGAL_LAST_REVIEWED = "2026-12-23";
 
 /**
  * Format an ISO date for display in the visitor's locale. Kept here (rather

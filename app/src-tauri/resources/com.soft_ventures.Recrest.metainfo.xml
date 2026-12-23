@@ -52,7 +52,7 @@
        /usr/share/applications/Recrest.desktop. -->
   <launchable type="desktop-id">Recrest.desktop</launchable>
 
-  <url type="homepage">https://softventures.github.io/Recrest/</url>
+  <url type="homepage">https://recrest.soft-ventures.com/</url>
   <url type="bugtracker">https://github.com/SoftVentures/Recrest/issues</url>
   <url type="vcs-browser">https://github.com/SoftVentures/Recrest</url>
   <url type="help">https://github.com/SoftVentures/Recrest#readme</url>
