@@ -28,14 +28,14 @@
  * visitor's browser would send every visitor's IP to GitHub, which is exactly
  * what the landing page's privacy section promises does not happen.
  *
- * It checks three things:
+ * It checks two things:
  *   1. the two hard-coded asset catalogues agree — the one the page renders
  *      (`landingpage/src/lib/downloadUrl.ts`) and the one the E2E spec asserts
  *      (`tests/src/helpers/constants.ts`). The latter is duplicated on purpose;
  *      this is what keeps the duplication honest without importing one into the
  *      other.
- *   2. a PUBLISHED release tagged `v<version>` exists — not a draft.
- *   3. every filename the page links exists as an asset of that release.
+ *   2. every file the page links can be downloaded by a visitor. That fails for
+ *      a missing file, a missing release and a draft alike.
  *
  * Runs first in `yarn build:cloudflare`, the build command of the Cloudflare
  * Workers Builds integration, so a page that would ship dead buttons is never
@@ -52,7 +52,6 @@
  *   node scripts/check-download-links.mjs --production-only  skip on Workers Builds preview
  *                                                         builds (any branch but main)
  */
-import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -139,50 +138,52 @@ if (sampleUrl !== `${REPO_URL}/releases/download/${tag}/${expected[0]}`) {
   );
 }
 
-const slug = REPO_URL.replace(/^https:\/\/github\.com\//, "");
+// 2 — ask the download URLs themselves, not the GitHub API: anonymous API calls
+// share a quota of 60 per hour and IP address, and Cloudflare's build machines
+// share theirs with everybody else's builds. GitHub redirects a published file
+// to its storage (302) and answers 404 for everything a visitor cannot get.
+const ATTEMPTS = 3;
+const TIMEOUT_MS = 10_000;
 
-function githubToken() {
-  const fromEnv = process.env.GITHUB_TOKEN || process.env.GH_TOKEN;
-  if (fromEnv) return fromEnv;
-  // Local runs: reuse whatever `gh` is already authenticated with, so the
-  // 60-requests-per-hour unauthenticated limit isn't hit from a shared IP.
-  try {
-    return execFileSync("gh", ["auth", "token"], {
-      encoding: "utf8",
-      stdio: ["ignore", "pipe", "ignore"],
-    }).trim();
-  } catch {
-    return undefined;
+async function statusOf(url) {
+  let result;
+  for (let attempt = 1; attempt <= ATTEMPTS; attempt++) {
+    try {
+      const res = await fetch(url, {
+        method: "HEAD",
+        redirect: "manual",
+        signal: AbortSignal.timeout(TIMEOUT_MS),
+      });
+      if (res.status === 302 || res.status === 404) return res.status;
+      result = `HTTP ${res.status}`;
+    } catch (error) {
+      result = String(error);
+    }
   }
+  return result;
 }
 
-async function api(pathname) {
-  const token = githubToken();
-  const res = await fetch(`https://api.github.com${pathname}`, {
-    headers: {
-      accept: "application/vnd.github+json",
-      "user-agent": "recrest-check-download-links",
-      ...(token ? { authorization: `Bearer ${token}` } : {}),
-    },
-  });
-  if (!res.ok) return { status: res.status };
-  return { status: res.status, body: await res.json() };
-}
+const results = await Promise.all(
+  expected.map(async (name) => ({
+    name,
+    status: await statusOf(buildDownloadUrl(REPO_URL, version, name)),
+  })),
+);
 
-// 2 — the tag must belong to a published release. `releases/tags/{tag}` only
-// ever returns published releases; a draft does not answer it at all.
-const target = `/repos/${slug}/releases/tags/${tag}`;
-const { status, body: release } = await api(target);
-
-if (status === 404) {
-  // Tell the release-please window apart from a version that has no release.
-  const { body: recent } = await api(`/repos/${slug}/releases?per_page=30`);
-  const draft = Array.isArray(recent) && recent.find((r) => r.tag_name === tag && r.draft);
+const unclear = results.filter(({ status }) => status !== 302 && status !== 404);
+if (unclear.length > 0) {
   fail(
-    draft
-      ? `${slug} has a DRAFT release ${tag} — its assets are not downloadable for visitors, so all ` +
-          `${expected.length} download buttons would 404.`
-      : `${slug} has no published release tagged ${tag} — all ${expected.length} download buttons would 404.`,
+    `GitHub gave no clear answer for ${unclear.length} of the ${expected.length} download links:\n` +
+      unclear.map(({ name, status }) => `  - ${name} (${status})`).join("\n"),
+    "Probably a temporary problem at GitHub. Retry the build.",
+  );
+}
+
+const missing = results.filter(({ status }) => status === 404);
+if (missing.length === expected.length) {
+  fail(
+    `none of the ${expected.length} files of ${tag} can be downloaded — the release does not exist ` +
+      "or is still a draft.",
     "This is the release-please window: the version was bumped, but the release for it has not been\n" +
       "published yet. Publish the draft, then retry the latest main build of the `recrest` Worker in\n" +
       "Cloudflare (Workers & Pages → recrest → Deployments / Builds).\n" +
@@ -190,26 +191,17 @@ if (status === 404) {
       "build must not replace it.",
   );
 }
-if (!release) {
-  fail(`GitHub returned HTTP ${status} for ${target} — cannot verify the download links.`);
-}
-
-// 3 — and the files themselves have to be there. `windows-arm64` is optional
-// for the RELEASE (the windows-11-arm runner's availability varies), but not
-// here: the page renders a button for it either way, and a button that 404s is
-// a broken page regardless of why the asset is missing.
-const present = new Set((release.assets ?? []).map((a) => a.name));
-const missing = expected.filter((name) => !present.has(name));
+// `windows-arm64` is optional for the RELEASE (the windows-11-arm runner's
+// availability varies), but not here: the page renders a button for it either
+// way, and a button that 404s is a broken page regardless of why.
 if (missing.length > 0) {
   fail(
-    `${release.tag_name} is missing ${missing.length} of the ${expected.length} assets the download ` +
-      `page links:\n  - ${missing.join("\n  - ")}`,
+    `${tag} is missing ${missing.length} of the ${expected.length} assets the download page links:\n` +
+      missing.map(({ name }) => `  - ${name}`).join("\n"),
     "The download page renders a button per asset, so each missing file is a dead button. Re-run\n" +
       "`release-tauri.yml` for this tag (or attach the assets with `gh release upload`) before deploying.",
   );
 }
 
 for (const name of expected) console.log(`${TAG} ✓ ${name}`);
-console.log(
-  `${TAG} OK — ${release.tag_name} is published and carries all ${expected.length} download-page assets.`,
-);
+console.log(`${TAG} OK — all ${expected.length} files of ${tag} the page links can be downloaded.`);
