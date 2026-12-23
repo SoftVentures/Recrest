@@ -128,14 +128,14 @@ guard will have failed it on purpose while the release was still a draft — see
 re-uploads them under the contract names the landingpage download page links
 (`${TAG}` = `v${version}`):
 
-| Platform      | tauri default                   | Published as                        |
-| ------------- | ------------------------------- | ----------------------------------- |
-| mac arm64     | `Recrest_x.y.z_aarch64.dmg`     | `recrest-${TAG}-mac-arm64.dmg`      |
-| mac x64       | `Recrest_x.y.z_x64.dmg`         | `recrest-${TAG}-mac-x64.dmg`        |
-| windows x64   | `Recrest_x.y.z_x64-setup.exe`   | `recrest-${TAG}-windows-x64.exe`    |
-| windows arm64 | `Recrest_x.y.z_arm64-setup.exe` | `recrest-${TAG}-windows-arm64.exe`  |
-| linux x64     | `Recrest_x.y.z_amd64.deb`       | `recrest-${TAG}-linux-x64.deb`      |
-| linux x64     | `Recrest-x.y.z-1.x86_64.rpm`    | `recrest-${TAG}-linux-x64.rpm`      |
+| Platform      | tauri default                   | Published as                       |
+| ------------- | ------------------------------- | ---------------------------------- |
+| mac arm64     | `Recrest_x.y.z_aarch64.dmg`     | `recrest-${TAG}-mac-arm64.dmg`     |
+| mac x64       | `Recrest_x.y.z_x64.dmg`         | `recrest-${TAG}-mac-x64.dmg`       |
+| windows x64   | `Recrest_x.y.z_x64-setup.exe`   | `recrest-${TAG}-windows-x64.exe`   |
+| windows arm64 | `Recrest_x.y.z_arm64-setup.exe` | `recrest-${TAG}-windows-arm64.exe` |
+| linux x64     | `Recrest_x.y.z_amd64.deb`       | `recrest-${TAG}-linux-x64.deb`     |
+| linux x64     | `Recrest-x.y.z-1.x86_64.rpm`    | `recrest-${TAG}-linux-x64.rpm`     |
 
 The Windows download is the **NSIS `.exe`**. The `.msi` is built too, but only
 as an updater payload.
@@ -252,23 +252,27 @@ The updater is **already active** with a published pubkey
 
 ## Landingpage deploy
 
-Independent pipeline:
+Independent pipeline (`.github/workflows/deploy-landingpage.yml`), served from
+the `recrest` Cloudflare Worker at https://recrest.soft-ventures.com:
 
 - Triggered by any push to `main` touching `landingpage/**`, `app/**`,
-  `shared/**` or `package.json` (the live demo embeds the real app, so it must
-  not go stale).
-- Guarded by `scripts/check-download-links.mjs` before the build: the download
-  buttons are baked with the `package.json` version but resolve through
-  `/releases/latest`, so a deploy made between the version bump and the manual
-  publish would ship seven 404s. The guard fails the job instead, leaving the
-  previously deployed page — which still links the release that IS latest — in
-  place. Run it locally with `yarn guard:downloads`, or against a draft with
-  `node scripts/check-download-links.mjs --release=vX.Y.Z`.
-- Builds `landingpage/` with Vite.
-- Publishes to GitHub Pages via
-  `actions/upload-pages-artifact@v3` + `actions/deploy-pages@v4`.
-- Env vars for the Impressum / Privacy page come from **Environment
-  secrets** on the `github-pages` environment, not repo-level secrets.
+  `shared/**`, `package.json` or `wrangler.jsonc` (the live demo embeds the
+  real app, so it must not go stale), and by publishing a release
+  (`release: released`).
+- The download buttons link `releases/download/v<version>/…`, pinned to the
+  tag of the `package.json` version, so a cached or not-yet-redeployed page
+  keeps working after the next release.
+- Guarded by `scripts/check-download-links.mjs` before the build: a deploy made
+  between the version bump and the manual publish would link a draft release,
+  whose assets visitors cannot download. The guard fails the job instead,
+  leaving the previously deployed page in place; publishing the draft
+  re-triggers the workflow. Run it locally with `yarn guard:downloads`.
+- Builds `landingpage/` (Astro) and the live demo (`yarn build:demo`), then
+  `wrangler deploy` with the `CLOUDFLARE_API_TOKEN` / `CLOUDFLARE_ACCOUNT_ID`
+  repository secrets.
+- The Impressum env vars (`VITE_IMPRINT_*`) come from repository secrets.
+- A second job replaces the old GitHub Pages site with a redirect stub to the
+  new domain (`.github/pages-redirect/`).
 
 ## Rolling back
 

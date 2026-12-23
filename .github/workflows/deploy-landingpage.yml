@@ -11,11 +11,11 @@ on:
       - "wrangler.jsonc"
       - ".github/pages-redirect/**"
       - ".github/workflows/deploy-landingpage.yml"
-  # A human publishing the (draft) release is the moment the download buttons'
-  # `/releases/latest` target changes — redeploy so the page links it. The push
-  # build of release-please's version-bump commit fails the guard below on
-  # purpose; this is the run that ships that version. `released` (not
-  # `published`) skips prereleases, which `/releases/latest` ignores anyway.
+  # A human publishing the (draft) release is the moment the tag the download
+  # buttons are pinned to becomes downloadable — redeploy so the page links it.
+  # The push build of release-please's version-bump commit fails the guard
+  # below on purpose; this is the run that ships that version. `released` (not
+  # `published`) skips prereleases, which the site does not advertise.
   release:
     types: [released]
   workflow_dispatch:
@@ -45,13 +45,13 @@ jobs:
           node-version-file: .nvmrc
           cache: yarn
       # Before anything is built, let alone uploaded: the download buttons are
-      # baked with the package.json version but resolve through
-      # `/releases/latest`, so a build made between release-please's version bump
-      # and a human publishing the draft release ships seven 404s — and the E2E
-      # spec cannot see it, because it asserts against the same version. Failing
-      # here leaves the previously deployed page (which still links the release
-      # that IS latest) in place. See the header of the script for the full
-      # reasoning and for why this is not a `ci.yml` gate.
+      # pinned to the release tag of the package.json version, so a build made
+      # between release-please's version bump and a human publishing the draft
+      # release ships six 404s — and the E2E spec cannot see it, because it
+      # asserts against the same version. Failing here leaves the previously
+      # deployed page (whose tag-pinned links still work) in place. See the
+      # header of the script for the full reasoning and for why this is not a
+      # `ci.yml` gate.
       - name: Guard — download links resolve on the published release
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
