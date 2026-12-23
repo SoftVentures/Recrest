@@ -164,6 +164,8 @@
   "faq": {
     "eyebrow": "FAQ",
     "title": "Fragen und Antworten.",
+    "body": "Alles, was du vor der Installation wissen solltest: was Recrest kann, was es kostet und was mit deinen Daten passiert.",
+    "more": "Noch eine Frage offen? <1>Stell sie in den GitHub Discussions</1>.",
     "items": [
       {
         "q": "Was ist Recrest?",

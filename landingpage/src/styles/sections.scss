@@ -95,21 +95,70 @@
 }
 
 /* ─── FAQ ─────────────────────────────────────────────── */
+/* Two columns on wide screens: a sticky intro on the left, the accordion on
+   the right. Stacks below 960px. */
+.faq-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  gap: 56px;
+  align-items: start;
+}
+.faq-intro {
+  position: sticky;
+  top: 96px;
+}
+.faq-intro h2 {
+  font-size: clamp(28px, 3.4vw, 38px);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+  color: var(--ink-0);
+  margin: 0 0 14px;
+}
+.faq-intro p {
+  color: var(--ink-2);
+  font-size: 15.5px;
+  line-height: 1.6;
+  margin: 0 0 18px;
+  max-width: 420px;
+}
+.faq-intro .faq-more {
+  font-size: 14px;
+  margin: 0;
+}
+.faq-more a {
+  color: var(--accent);
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, var(--accent) 40%, transparent);
+  text-underline-offset: 3px;
+  transition: text-decoration-color 0.15s ease;
+}
+.faq-more a:hover {
+  text-decoration-color: currentColor;
+}
+
 .faq-list {
-  max-width: 760px;
-  margin: 0 auto;
   display: flex;
   flex-direction: column;
   gap: 10px;
+  /* Lets ::details-content animate to its intrinsic height where supported. */
+  interpolate-size: allow-keywords;
 }
 .faq-item {
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--radius-lg);
-  transition: border-color 0.18s ease;
+  transition:
+    border-color 0.18s ease,
+    box-shadow 0.18s ease;
+}
+.faq-item:hover {
+  border-color: var(--border-strong);
 }
 .faq-item[open] {
   border-color: var(--border-strong);
+  box-shadow: var(--shadow-pop);
 }
 .faq-item summary {
   list-style: none;
@@ -118,22 +167,11 @@
   align-items: center;
   justify-content: space-between;
   gap: 16px;
-  padding: 16px 20px;
+  padding: 18px 20px;
   border-radius: var(--radius-lg);
 }
 .faq-item summary::-webkit-details-marker {
   display: none;
-}
-.faq-item summary::after {
-  content: "+";
-  flex-shrink: 0;
-  font-size: 20px;
-  line-height: 1;
-  color: var(--ink-3);
-  transition: transform 0.18s ease;
-}
-.faq-item[open] summary::after {
-  transform: rotate(45deg);
 }
 .faq-item summary:focus-visible {
   outline: 2px solid var(--accent);
@@ -143,14 +181,64 @@
   margin: 0;
   font-size: 15px;
   font-weight: 600;
+  line-height: 1.4;
   color: var(--ink-0);
 }
-.faq-item p {
+.faq-chevron {
+  flex-shrink: 0;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  color: var(--ink-2);
+  background: var(--surface-hover);
+  transition:
+    transform 0.22s cubic-bezier(0.2, 0.7, 0.2, 1),
+    background 0.18s ease,
+    color 0.18s ease;
+}
+.faq-item[open] .faq-chevron {
+  transform: rotate(180deg);
+  background: var(--accent-weak);
+  color: var(--accent-ink);
+}
+.faq-answer p {
   margin: 0;
-  padding: 0 20px 18px;
+  padding: 0 20px 20px;
   font-size: 14px;
   line-height: 1.65;
   color: var(--ink-2);
+}
+
+/* Smooth open/close where the browser can animate <details> content. */
+@supports selector(::details-content) {
+  .faq-item::details-content {
+    block-size: 0;
+    overflow: hidden;
+    transition:
+      block-size 0.26s cubic-bezier(0.2, 0.7, 0.2, 1),
+      content-visibility 0.26s allow-discrete;
+  }
+  .faq-item[open]::details-content {
+    block-size: auto;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .faq-item::details-content,
+  .faq-chevron {
+    transition: none;
+  }
+}
+
+@media (max-width: 960px) {
+  .faq-layout {
+    grid-template-columns: 1fr;
+    gap: 28px;
+  }
+  .faq-intro {
+    position: static;
+  }
 }
 
 /* ─── Footer: company line ────────────────────────────── */
@@ -190,16 +278,25 @@
   box-shadow: 0 0 0 1px var(--hairline);
 }
 
-/* ─── Narrow nav without waiting for JavaScript ──────────
-   The nav is prerendered in its desktop layout (the server cannot know the
-   viewport) and `useDevice` swaps narrow viewports to the drawer only after
-   hydration. Hide the inline links there in CSS too, so a phone never renders
-   a nav wider than the screen — not before hydration, not during the re-render
-   right after it. 1366px = device-type-detection's tablet ceiling, the same
-   threshold `useDevice` switches on. */
-@media (max-width: 1366px) {
+/* ─── Responsive nav: CSS decides, not device detection ───
+   Inline links and the drawer toggle are both prerendered; the breakpoint alone
+   picks one, so the HTML is right at every width before hydration. Keep
+   $nav-collapse in sync with NAV_COLLAPSE_QUERY in components/Nav.tsx. */
+$nav-collapse: 900px;
+
+.nav-toggle,
+.nav-drawer {
+  display: none;
+}
+@media (max-width: $nav-collapse) {
   .nav-links,
-  .nav-right > .btn-ghost {
+  .nav-right > .nav-github {
     display: none;
+  }
+  .nav-toggle {
+    display: grid;
+  }
+  .nav-drawer:not([hidden]) {
+    display: block;
   }
 }

@@ -13,16 +13,19 @@ test.describe("landing / nav", () => {
 
     const isMobile = testInfo.project.name === "landing-mobile";
     if (isMobile) {
-      // device-type-detection collapses the inline links into a drawer toggle.
-      await expect(nav.locator(".nav-links")).toHaveCount(0);
+      // Below the CSS breakpoint the inline links collapse into a drawer toggle.
+      await expect(nav.locator(".nav-links")).toBeHidden();
       await expect(nav.getByRole("button", { name: /open menu/i })).toBeVisible();
     } else {
       await expect(nav.locator(".nav-links a")).toHaveCount(4);
+      await expect(nav.locator(".nav-links")).toBeVisible();
+      await expect(nav.getByRole("button", { name: /open menu/i })).toBeHidden();
       const githubLink = nav
         .locator(".nav-right a")
         .filter({ hasText: LANDING_COPY.en.nav.github });
       await expect(githubLink).toHaveAttribute("href", REPO_URL);
       await expect(githubLink).toHaveAttribute("target", "_blank");
+      await expect(githubLink).toBeVisible();
     }
 
     // Primary download link stays visible on every viewport.
@@ -30,6 +33,26 @@ test.describe("landing / nav", () => {
     await expect(downloadAnchor).toBeVisible();
     await expect(downloadAnchor).toHaveText(LANDING_COPY.en.nav.download);
   });
+
+  // Regression: a 1280px laptop used to get neither the inline links nor the
+  // drawer toggle, because the nav was split on device class instead of width.
+  for (const width of [1280, 960]) {
+    test(`inline links + GitHub visible on a ${width}px laptop`, async ({ page }, testInfo) => {
+      test.skip(testInfo.project.name === "landing-mobile", "desktop widths only");
+      await page.setViewportSize({ width, height: 800 });
+      await page.goto("/");
+      const nav = page.locator("nav.nav");
+      for (const link of await nav.locator(".nav-links a").all()) {
+        await expect(link).toBeVisible();
+      }
+      await expect(nav.locator(".nav-right > .nav-github")).toBeVisible();
+      await expect(nav.getByRole("button", { name: /open menu/i })).toBeHidden();
+      const overflow = await page.evaluate(
+        () => document.documentElement.scrollWidth - window.innerWidth,
+      );
+      expect(overflow).toBeLessThanOrEqual(0);
+    });
+  }
 
   test("scroll past 8px toggles the .scrolled class", async ({ page }) => {
     await page.goto("/");

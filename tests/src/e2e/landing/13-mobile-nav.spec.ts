@@ -4,11 +4,12 @@ import { LANDING_COPY } from "../../helpers/selectors.js";
 const NAV = LANDING_COPY.en.nav;
 
 /**
- * Mobile nav drawer — driven by `device-type-detection`. These assertions
- * only make sense on the `landing-mobile` project; skip everywhere else.
+ * Mobile nav drawer — shown below the CSS breakpoint in `sections.scss`
+ * (900px). These assertions only make sense on the `landing-mobile` project;
+ * skip everywhere else.
  */
 const skipIfNotMobile = (projectName: string) =>
-  test.skip(projectName !== "landing-mobile", "mobile drawer only rendered on mobile device class");
+  test.skip(projectName !== "landing-mobile", "mobile drawer only shown on narrow viewports");
 
 test.describe("landing / mobile nav drawer", () => {
   test("toggle button swaps aria-expanded + reveals drawer", async ({ page }, testInfo) => {
