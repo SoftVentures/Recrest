@@ -13,7 +13,7 @@ From the repo root via `yarn workspace @recrest/app <script>`:
 - `dev` — Vite only. Tauri IPC no-ops via `isTauri()`. Use this for pure UI work. Port follows `TAURI_ENV_PLATFORM`: **3000** outside Tauri (matches the root `yarn dev:web` flow and Playwright's base URL), **1420** when invoked via `tauri:dev`. `strictPort: true` on both — no silent fallback.
 - `tauri:dev` — full desktop shell on port **1420**. Requires Rust toolchain.
 - `build` — `tsc -b && vite build` (production bundle).
-- `build:demo` — public live-demo build for the landingpage (`--mode demo --base /Recrest/demo/ --outDir ../landingpage/dist/demo`). Keeps the dev stub/seed in the bundle; see "Demo build" below.
+- `build:demo` — public live-demo build for the landingpage (`--mode demo --base /demo/ --outDir ../landingpage/dist/demo`). Keeps the dev stub/seed in the bundle; see "Demo build" below.
 - `tauri:build` — wraps the desktop installer. **Will fail until `src-tauri/icons/` contains PNGs** — that's a known scope gap.
 - `test` — vitest (jsdom).
 - `test:ts` — `tsc -b` across both sub-projects (the fast feedback loop).

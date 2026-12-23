@@ -3,7 +3,7 @@
   "version": "0.13.4",
   "private": true,
   "type": "module",
-  "description": "Recrest — marketing landingpage, deployed to GitHub Pages.",
+  "description": "Recrest — marketing landingpage, deployed to Cloudflare (recrest.soft-ventures.com).",
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",

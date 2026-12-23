@@ -17,13 +17,13 @@ describe("toDemoLocale", () => {
 
 describe("buildDemoUrl", () => {
   it("builds the production URL under the landingpage base", () => {
-    expect(buildDemoUrl({ base: "/Recrest/", dev: false, theme: "light", locale: "en" })).toBe(
-      "/Recrest/demo/?theme=light&lng=en",
+    expect(buildDemoUrl({ base: "/", dev: false, theme: "light", locale: "en" })).toBe(
+      "/demo/?theme=light&lng=en",
     );
   });
 
   it("targets the local dev:web server in dev mode", () => {
-    expect(buildDemoUrl({ base: "/Recrest/", dev: true, theme: "dark", locale: "de" })).toBe(
+    expect(buildDemoUrl({ base: "/", dev: true, theme: "dark", locale: "de" })).toBe(
       "http://localhost:3000/?theme=dark&lng=de",
     );
   });

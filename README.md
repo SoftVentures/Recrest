@@ -9,7 +9,7 @@ machine, its working-tree status, open pull requests, and CI checks —
 without juggling a browser, a terminal, and three Electron apps.
 
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](./LICENSE)
-[![Landingpage](https://img.shields.io/badge/landingpage-live-brightgreen)](https://softventures.github.io/Recrest/)
+[![Landingpage](https://img.shields.io/badge/landingpage-live-brightgreen)](https://recrest.soft-ventures.com/)
 [![Tauri v2](https://img.shields.io/badge/built%20with-Tauri%20v2-24C8DB)](https://tauri.app)
 [![WCAG 2.1 AA](https://img.shields.io/badge/a11y-WCAG%202.1%20AA-success)](./ACCESSIBILITY.md)
 
@@ -70,14 +70,14 @@ Pre-built installers for every tagged release live on the
 [Releases page](https://github.com/SoftVentures/Recrest/releases/latest).
 Pick the file for your platform:
 
-| Platform                        | File                                    |
-| ------------------------------- | --------------------------------------- |
-| macOS 10.15+ (Apple Silicon)    | `recrest-v<version>-mac-arm64.dmg`      |
-| macOS 10.15+ (Intel)            | `recrest-v<version>-mac-x64.dmg`        |
-| Windows 10 / 11 (x64)           | `recrest-v<version>-windows-x64.exe`    |
-| Windows 11 (ARM64, best-effort) | `recrest-v<version>-windows-arm64.exe`  |
-| Debian / Ubuntu                 | `recrest-v<version>-linux-x64.deb`      |
-| Fedora / RHEL                   | `recrest-v<version>-linux-x64.rpm`      |
+| Platform                        | File                                         |
+| ------------------------------- | -------------------------------------------- |
+| macOS 10.15+ (Apple Silicon)    | `recrest-v<version>-mac-arm64.dmg`           |
+| macOS 10.15+ (Intel)            | `recrest-v<version>-mac-x64.dmg`             |
+| Windows 10 / 11 (x64)           | `recrest-v<version>-windows-x64.exe`         |
+| Windows 11 (ARM64, best-effort) | `recrest-v<version>-windows-arm64.exe`       |
+| Debian / Ubuntu                 | `recrest-v<version>-linux-x64.deb`           |
+| Fedora / RHEL                   | `recrest-v<version>-linux-x64.rpm`           |
 | Arch Linux / derivatives        | AUR: `recrest-bin`, `recrest`, `recrest-git` |
 
 `<version>` is the tag without its leading `v` — for `v0.11.0` the macOS Apple
@@ -311,7 +311,7 @@ under the service `eu.softventures.recrest` — never in a plain file.
 
 - [`ACCESSIBILITY.md`](./ACCESSIBILITY.md) — WCAG 2.1 AA conformance,
   how we test, how to report barriers.
-- [Privacy section on the landing page](https://softventures.github.io/Recrest/#privacy) —
+- [Privacy section on the landing page](https://recrest.soft-ventures.com/#privacy) —
   what Recrest reads, what it never sends.
 - Imprint, privacy policy, accessibility statement (DE/EN) — available on
   the live landing page under the **Legal** footer column.

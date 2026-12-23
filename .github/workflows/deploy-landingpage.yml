@@ -8,24 +8,38 @@ on:
       - "app/**"
       - "shared/**"
       - "package.json"
+      - "wrangler.jsonc"
+      - ".github/pages-redirect/**"
       - ".github/workflows/deploy-landingpage.yml"
+  # A human publishing the (draft) release is the moment the download buttons'
+  # `/releases/latest` target changes — redeploy so the page links it. The push
+  # build of release-please's version-bump commit fails the guard below on
+  # purpose; this is the run that ships that version. `released` (not
+  # `published`) skips prereleases, which `/releases/latest` ignores anyway.
+  release:
+    types: [released]
   workflow_dispatch:
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
 
 concurrency:
-  group: pages
+  group: landingpage-deploy
   cancel-in-progress: false
 
 jobs:
-  build:
-    name: Build
+  deploy:
+    name: Build & deploy to Cloudflare
     runs-on: ubuntu-latest
+    environment:
+      name: landingpage
+      url: https://recrest.soft-ventures.com
     steps:
+      # On `release` the default ref is the tag; build main instead so a
+      # redeploy never rolls back landingpage changes merged after the tag.
       - uses: actions/checkout@v7.0.1
+        with:
+          ref: ${{ github.event_name == 'release' && github.event.repository.default_branch || '' }}
       - uses: actions/setup-node@v7
         with:
           node-version-file: .nvmrc
@@ -49,7 +63,6 @@ jobs:
       - name: Build landingpage
         run: yarn build:landingpage
         env:
-          BASE_PATH: /Recrest/
           VITE_IMPRINT_NAME: ${{ secrets.VITE_IMPRINT_NAME }}
           VITE_IMPRINT_STREET: ${{ secrets.VITE_IMPRINT_STREET }}
           VITE_IMPRINT_POSTAL_CODE: ${{ secrets.VITE_IMPRINT_POSTAL_CODE }}
@@ -60,18 +73,40 @@ jobs:
           VITE_IMPRINT_RESPONSIBLE_PERSON: ${{ secrets.VITE_IMPRINT_RESPONSIBLE_PERSON }}
       - name: Build live demo (web app, seeded)
         run: yarn build:demo
-      - uses: actions/configure-pages@v6
-      - uses: actions/upload-pages-artifact@v5
-        with:
-          path: landingpage/dist
+      # Serves landingpage/dist as static assets of the `recrest` Worker on
+      # recrest.soft-ventures.com — see wrangler.jsonc. Run through npx (pinned)
+      # instead of wrangler-action, which would try to `yarn add` into the
+      # workspace root.
+      - name: Deploy to Cloudflare
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: npx --yes wrangler@4.177.0 deploy
 
-  deploy:
-    name: Deploy
-    needs: build
+  # The landingpage used to live on GitHub Pages. Pages keeps serving its last
+  # deployment forever, so without this the old URL would show a frozen copy and
+  # compete with the new domain in search results. Replace it with a redirect
+  # stub (meta refresh + canonical, path and hash preserved) — only once the
+  # Cloudflare deploy above succeeded, so the old URL never points at nothing.
+  # Skipped on `release`: the github-pages environment only accepts `main`, and
+  # the stub never changes with a release anyway.
+  redirect-github-pages:
+    name: Redirect the old GitHub Pages URL
+    needs: deploy
+    if: github.event_name != 'release'
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: actions/configure-pages@v6
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: .github/pages-redirect
       - id: deployment
         uses: actions/deploy-pages@v5

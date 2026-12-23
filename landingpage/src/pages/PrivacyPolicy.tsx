@@ -48,8 +48,8 @@ export function PrivacyPolicy() {
             i18nKey="legal.privacy.hostingBody"
             components={[
               <a
-                key="github-privacy"
-                href="https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement"
+                key="cloudflare-privacy"
+                href="https://www.cloudflare.com/privacypolicy/"
                 target="_blank"
                 rel="noreferrer noopener"
               />,
