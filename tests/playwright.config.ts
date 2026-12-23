@@ -1,7 +1,7 @@
 import { defineConfig, devices } from "@playwright/test";
 import { readFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
-import { fileURLToPath } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 
 // Parse repo-root .env so DEV_PORT_WEB controls the same URL the app's
 // Vite dev server binds to. No new dep — the file is tiny and already on disk.
@@ -34,6 +34,10 @@ const rootEnv = loadRootEnv();
 const APP_PORT = process.env.DEV_PORT_WEB ?? rootEnv.DEV_PORT_WEB ?? "3000";
 const APP_URL = process.env.RECREST_APP_URL ?? `http://localhost:${APP_PORT}`;
 const LANDING_URL = process.env.RECREST_LANDING_URL ?? "http://localhost:4321";
+
+const LEGAL_FIXTURE_URL = pathToFileURL(
+  resolve(dirname(fileURLToPath(import.meta.url)), "src/fixtures/legal.json"),
+).href;
 
 export default defineConfig({
   testDir: "./src/e2e",
@@ -143,6 +147,8 @@ export default defineConfig({
       // background server and exits, which Playwright reads as a crash.
       command: "yarn dev:landingpage --ignore-lock",
       cwd: "..",
+      // Fixed imprint data instead of the company site's live file.
+      env: { LEGAL_DATA_URL: LEGAL_FIXTURE_URL },
       url: LANDING_URL,
       reuseExistingServer: !process.env.CI,
       timeout: 120_000,

@@ -279,7 +279,7 @@ Actions deploy job.
   https://soft-ventures.com/legal/v1.json, which the company site generates. If
   that file is unreachable or incomplete, the build fails and the deployed page
   stays live. After changing the data there, retry the latest `main` build here.
-  Setting `VITE_IMPRINT_*` (see `.env.example`) overrides the file.
+  `LEGAL_DATA_URL` (see `.env.example`) points the build at another file.
 - `.github/workflows/redirect-github-pages.yml` replaces the old GitHub Pages
   site with a redirect stub to the new domain, once the new domain answers.
 

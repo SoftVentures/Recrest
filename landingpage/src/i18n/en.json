@@ -321,7 +321,7 @@
       "copyrightBody": "The content created by the site operators on this website — in particular texts, graphics and the Recrest logo — is subject to German copyright law. The source code of the Recrest application, by contrast, is open source and licensed under the MIT license; it may be used, modified and redistributed freely within the terms of that license, including for commercial purposes. Insofar as content on this website was not created by the operator, the copyrights of third parties are respected and marked as such. Should you become aware of a copyright infringement, please notify us and we will remove the relevant content immediately.",
       "missing": {
         "title": "Imprint unavailable",
-        "body": "The imprint has not been configured for this deployment. Please set the following environment variables at build time: {{keys}}."
+        "body": "The provider data could not be read at build time. Missing: {{keys}}."
       },
       "owner": "Proprietor: {{name}}",
       "details": {

@@ -321,7 +321,7 @@
       "copyrightBody": "Die durch die Seitenbetreiber erstellten Inhalte dieser Website – insbesondere Texte, Grafiken und das Recrest-Logo – unterliegen dem deutschen Urheberrecht. Der Quellcode der Anwendung Recrest hingegen ist quelloffen und steht unter der MIT-Lizenz; er darf im Rahmen dieser Lizenz frei genutzt, verändert und weitergegeben werden, auch zu kommerziellen Zwecken. Soweit Inhalte dieser Website nicht vom Betreiber erstellt wurden, werden die Urheberrechte Dritter beachtet und entsprechend gekennzeichnet. Bei Bekanntwerden von Rechtsverletzungen werden wir entsprechende Inhalte umgehend entfernen.",
       "missing": {
         "title": "Impressum nicht konfiguriert",
-        "body": "Für dieses Deployment wurde kein Impressum hinterlegt. Bitte folgende Umgebungsvariablen zur Build-Zeit setzen: {{keys}}."
+        "body": "Die Anbieterdaten konnten beim Build nicht gelesen werden. Es fehlt: {{keys}}."
       },
       "owner": "Inhaber: {{name}}",
       "details": {
