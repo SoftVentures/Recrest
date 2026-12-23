@@ -3,7 +3,7 @@ import { DemoBridgeMessageType } from "@recrest/shared";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { ThemeId } from "@/lib/constants/theme.constants";
-import { installDemoBridge, readDemoParams } from "@/lib/demo/demoBridge";
+import { announceDemoReady, installDemoBridge, readDemoParams } from "@/lib/demo/demoBridge";
 import { setLocale, setThemeId } from "@/store/actions/settings.actions";
 
 describe("readDemoParams", () => {
@@ -17,6 +17,20 @@ describe("readDemoParams", () => {
 
   it("handles missing params", () => {
     expect(readDemoParams("")).toEqual({ themeId: null, locale: null });
+  });
+});
+
+describe("announceDemoReady", () => {
+  afterEach(() => vi.unstubAllGlobals());
+
+  it("reports to the embedding page once the demo has painted", async () => {
+    const postMessage = vi.fn();
+    vi.stubGlobal("parent", { postMessage });
+    announceDemoReady();
+    expect(postMessage).not.toHaveBeenCalled();
+    await vi.waitFor(() =>
+      expect(postMessage).toHaveBeenCalledWith({ type: DemoBridgeMessageType.READY }, "*"),
+    );
   });
 });
 

@@ -229,6 +229,8 @@ function installStub(seed: Required_<AppSeed>): void {
 export function installDevTauriStub(overrides?: DevSeedOverrides): void {
   const seed = applySeedOverrides(DEFAULT_SEED, overrides);
   installStub(seed as Required_<AppSeed>);
+  // Visitors of the public live demo don't need the developer notice.
+  if (!import.meta.env.DEV) return;
   const repoCount = seed.repos.length;
   const prCount = Object.values(seed.prs).reduce((sum, list) => sum + list.length, 0);
   console.info(

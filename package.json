@@ -20,6 +20,7 @@
     "build:landingpage": "yarn workspace @recrest/landingpage build",
     "build:demo": "yarn workspace @recrest/shared build && yarn workspace @recrest/app build:demo",
     "build:cloudflare": "node scripts/check-download-links.mjs --production-only && yarn build:landingpage && yarn build:demo",
+    "capture:demo-posters": "yarn workspace @recrest/shared build && yarn workspace @recrest/tests capture:demo-posters",
     "preview:landingpage": "yarn workspace @recrest/landingpage preview",
     "preinstall": "node scripts/check-node.cjs",
     "predev": "node scripts/check-node.cjs && yarn workspace @recrest/shared build",

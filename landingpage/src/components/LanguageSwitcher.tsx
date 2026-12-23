@@ -64,7 +64,7 @@ export function LanguageSwitcher() {
         className="lang-trigger"
         aria-haspopup="listbox"
         aria-expanded={open}
-        aria-label={t("footer.language")}
+        aria-label={`${t("footer.language")}: ${current.label}`}
         onClick={() => setOpen((o) => !o)}
       >
         <Flag locale={current.code} />
