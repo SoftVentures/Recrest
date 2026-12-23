@@ -321,6 +321,13 @@
       "missing": {
         "title": "Imprint unavailable",
         "body": "The imprint has not been configured for this deployment. Please set the following environment variables at build time: {{keys}}."
+      },
+      "owner": "Proprietor: {{name}}",
+      "details": {
+        "legalForm": "Legal form",
+        "register": "Register entry",
+        "vatId": "VAT ID (§ 27a UStG)",
+        "businessId": "Business ID (§ 139c AO)"
       }
     },
     "privacy": {

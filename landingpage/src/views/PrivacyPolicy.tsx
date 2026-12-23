@@ -32,6 +32,8 @@ export function PrivacyPolicy({ result }: Props) {
         {imprint ? (
           <address className="legal-address">
             <div>{imprint.name}</div>
+            {imprint.owner ? <div>{t("legal.imprint.owner", { name: imprint.owner })}</div> : null}
+            {imprint.addressAddition ? <div>{imprint.addressAddition}</div> : null}
             <div>{imprint.street}</div>
             <div>
               {imprint.postalCode} {imprint.city}

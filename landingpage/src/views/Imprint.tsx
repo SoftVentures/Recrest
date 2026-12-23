@@ -31,6 +31,10 @@ export function Imprint({ result }: Props) {
   }
 
   const { imprint } = result;
+  const details = (["legalForm", "register", "vatId", "businessId"] as const).flatMap((key) => {
+    const value = imprint[key];
+    return value ? [{ key, value }] : [];
+  });
 
   return (
     <>
@@ -43,12 +47,23 @@ export function Imprint({ result }: Props) {
         <h2>{t("legal.imprint.sections.provider")}</h2>
         <address className="legal-address">
           <div>{imprint.name}</div>
+          {imprint.owner ? <div>{t("legal.imprint.owner", { name: imprint.owner })}</div> : null}
+          {imprint.addressAddition ? <div>{imprint.addressAddition}</div> : null}
           <div>{imprint.street}</div>
           <div>
             {imprint.postalCode} {imprint.city}
           </div>
           <div>{imprint.country}</div>
         </address>
+        {details.length > 0 ? (
+          <ul className="legal-kv">
+            {details.map(({ key, value }) => (
+              <li key={key}>
+                <span>{t(`legal.imprint.details.${key}`)}:</span> {value}
+              </li>
+            ))}
+          </ul>
+        ) : null}
       </section>
 
       <section>
@@ -72,9 +87,13 @@ export function Imprint({ result }: Props) {
           <p>
             {imprint.responsiblePerson}
             <br />
-            {imprint.street}
-            <br />
-            {imprint.postalCode} {imprint.city}
+            {imprint.responsibleAddress ?? (
+              <>
+                {imprint.street}
+                <br />
+                {imprint.postalCode} {imprint.city}
+              </>
+            )}
           </p>
         </section>
       ) : null}

@@ -24,6 +24,6 @@ const t = getI18n(locale).t;
   }}
 >
   <LegalLayout locale={locale} current="privacy-policy">
-    <PrivacyPolicy locale={locale} result={readImprint()} />
+    <PrivacyPolicy locale={locale} result={await readImprint(locale)} />
   </LegalLayout>
 </BaseLayout>

@@ -9,7 +9,7 @@ export const IMPRINT_ENV_KEYS = {
   email: "VITE_IMPRINT_EMAIL",
   phone: "VITE_IMPRINT_PHONE",
   responsiblePerson: "VITE_IMPRINT_RESPONSIBLE_PERSON",
-} as const satisfies Record<keyof Imprint, string>;
+} as const satisfies Partial<Record<keyof Imprint, string>>;
 
 const REQUIRED_FIELDS = [
   "name",
@@ -18,7 +18,7 @@ const REQUIRED_FIELDS = [
   "city",
   "country",
   "email",
-] as const satisfies ReadonlyArray<keyof Imprint>;
+] as const satisfies ReadonlyArray<keyof typeof IMPRINT_ENV_KEYS>;
 
 export type EnvRecord = Record<string, string | undefined>;
 
