@@ -82,6 +82,7 @@ export function HeroDemo() {
   const iframeRef = useRef<HTMLIFrameElement>(null);
   const scale = useDemoScale(liveRef, DEMO_VIEWPORT.width);
   const [interactive, setInteractive] = useState(false);
+  const [loaded, setLoaded] = useState(false);
 
   // The iframe src is fixed once, right after hydration, with the theme the
   // head script already resolved (the server cannot know it — prerendering a
@@ -142,8 +143,15 @@ export function HeroDemo() {
             width={DEMO_VIEWPORT.width}
             height={DEMO_VIEWPORT.height}
             loading="lazy"
+            onLoad={() => demoSrc && setLoaded(true)}
             style={{ transform: `scale(${scale})` }}
           />
+          {!loaded && (
+            <div className="demo-live-loading" role="status">
+              <span className="demo-live-spinner" aria-hidden="true" />
+              {t("hero.demo.loading")}
+            </div>
+          )}
           {!interactive && (
             <button
               type="button"

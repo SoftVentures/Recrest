@@ -258,7 +258,7 @@ Recrest/
 │  ├─ src/           # React · Redux · i18n · hooks
 │  └─ src-tauri/     # Rust: commands, git, providers, auth, config
 ├─ shared/           # @recrest/shared — framework-free constants, types, utils
-├─ landingpage/      # @recrest/landingpage — marketing site, GitHub Pages
+├─ landingpage/      # @recrest/landingpage — marketing site (Astro), Cloudflare
 ├─ tests/            # @recrest/tests — Playwright E2E suite
 └─ docs/
    └─ plans/         # phased implementation plans + acceptance checklist

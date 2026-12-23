@@ -2,6 +2,7 @@ import { Trans, useTranslation } from "react-i18next";
 
 import type { ImprintLoadResult } from "@recrest/shared";
 
+import { ANALYTICS_OPT_OUT_KEY } from "../i18n/locales";
 import { useLocale } from "../i18n/react";
 import { LEGAL_LAST_REVIEWED, formatLegalDate } from "../lib/legal";
 import { pagePath } from "../lib/routes";
@@ -9,9 +10,11 @@ import { pagePath } from "../lib/routes";
 type Props = {
   /** Build-time imprint data (see `lib/imprint.ts`). */
   result: ImprintLoadResult;
+  /** Whether this build ships web analytics (see `lib/analytics.ts`). */
+  analytics: boolean;
 };
 
-export function PrivacyPolicy({ result }: Props) {
+export function PrivacyPolicy({ result, analytics }: Props) {
   const { t } = useTranslation();
   const locale = useLocale();
   const imprint = result.ok ? result.imprint : null;
@@ -77,10 +80,33 @@ export function PrivacyPolicy({ result }: Props) {
         <p>{t("legal.privacy.storageBody")}</p>
       </section>
 
-      <section>
-        <h2>{t("legal.privacy.sections.logs")}</h2>
-        <p>{t("legal.privacy.logsBody")}</p>
-      </section>
+      {analytics ? (
+        <section id="analytics">
+          <h2>{t("legal.privacy.sections.analytics")}</h2>
+          <p>{t("legal.privacy.analytics.purpose")}</p>
+          <p>{t("legal.privacy.analytics.data")}</p>
+          <p>{t("legal.privacy.analytics.basis")}</p>
+          <p>{t("legal.privacy.analytics.optOut", { key: ANALYTICS_OPT_OUT_KEY })}</p>
+          {/* Wired up by the script in `pages/[...locale]/privacy-policy.astro`. */}
+          <div
+            className="legal-optout"
+            data-analytics-optout
+            data-text-on={t("legal.privacy.analytics.statusOn")}
+            data-text-off={t("legal.privacy.analytics.statusOff")}
+            data-text-blocked={t("legal.privacy.analytics.statusBlocked")}
+            data-label-object={t("legal.privacy.analytics.object")}
+            data-label-allow={t("legal.privacy.analytics.allow")}
+          >
+            <p role="status">{t("legal.privacy.analytics.statusNoJs")}</p>
+            <button type="button" className="btn btn-ghost" hidden />
+          </div>
+        </section>
+      ) : (
+        <section>
+          <h2>{t("legal.privacy.sections.logs")}</h2>
+          <p>{t("legal.privacy.logsBody")}</p>
+        </section>
+      )}
 
       <section>
         <h2>{t("legal.privacy.sections.crashReporting")}</h2>

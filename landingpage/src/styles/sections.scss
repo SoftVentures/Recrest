@@ -259,6 +259,18 @@
   text-align: center;
   padding: 160px 0 96px;
 }
+.not-found .not-found-code {
+  font-family: var(--font-mono);
+  font-size: 15px;
+  color: var(--accent);
+  margin: 0 0 12px;
+}
+.not-found-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+}
 .not-found h1 {
   font-size: clamp(32px, 4.6vw, 48px);
   font-weight: 800;

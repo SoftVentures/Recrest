@@ -271,7 +271,10 @@ Actions deploy job.
   Cloudflare dashboard (Workers & Pages → recrest → Deployments). Nothing is
   pushed when a release is published, so Cloudflare would not rebuild on its
   own, and the build of the version-bump commit was rejected by the guard.
-- No build variables are needed. Node and yarn versions come from `.nvmrc` and
+- One optional build variable: `CLOUDFLARE_WEB_ANALYTICS_TOKEN`, the site token
+  from Cloudflare → Web Analytics. It turns on the cookieless analytics and the
+  matching privacy-policy section (with the opt-out); without it the site ships
+  neither. Node and yarn versions come from `.nvmrc` and
   `packageManager`, and the Impressum data from
   https://soft-ventures.com/legal/v1.json, which the company site generates. If
   that file is unreachable or incomplete, the build fails and the deployed page

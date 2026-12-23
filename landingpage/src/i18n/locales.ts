@@ -13,6 +13,12 @@ export const LOCALE_STORAGE_KEY = "recrest-landing-locale";
 /** localStorage key of the colour theme. Named in the privacy policy. */
 export const THEME_STORAGE_KEY = "recrest-landing-theme";
 
+/**
+ * localStorage key of the objection to web analytics ("1" = opted out). Named
+ * in the privacy policy, like the two above.
+ */
+export const ANALYTICS_OPT_OUT_KEY = "recrest-landing-analytics-optout";
+
 /** `og:locale` tag and native display name per locale. */
 export const LOCALE_META: Record<Locale, { og: string; label: string }> = {
   en: { og: "en_US", label: "English" },

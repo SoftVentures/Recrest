@@ -1,0 +1,39 @@
+---
+import { getI18n } from "../i18n";
+import type { Locale } from "../i18n/locales";
+import { pagePath } from "../lib/routes";
+import BaseLayout from "./BaseLayout.astro";
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const t = getI18n(locale).t;
+---
+
+<BaseLayout
+  locale={locale}
+  page={null}
+  title={t("meta.notFound.title")}
+  description={t("meta.notFound.description")}
+  noindex
+>
+  <main id="main" class="not-found">
+    <div class="wrap">
+      <p class="not-found-code" aria-hidden="true">
+        404
+      </p>
+      <h1>{t("notFound.title")}</h1>
+      <p>{t("notFound.body")}</p>
+      <div class="not-found-actions">
+        <a class="btn btn-primary" href={pagePath("home", locale)}>
+          {t("notFound.cta")}
+        </a>
+        <a class="btn btn-ghost" href={pagePath("download", locale)}>
+          {t("notFound.download")}
+        </a>
+      </div>
+    </div>
+  </main>
+</BaseLayout>

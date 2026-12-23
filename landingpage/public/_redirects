@@ -1,0 +1,26 @@
+# Cloudflare Workers static assets: permanent redirects.
+# https://developers.cloudflare.com/workers/static-assets/redirects/
+
+# Addresses that crawlers and browsers request without a link pointing there.
+/favicon.ico /favicon-48.png 301
+/security.txt /.well-known/security.txt 301
+/llm.txt /llms.txt 301
+
+# German and shortened names of the legal pages.
+/impressum /de/imprint/ 301
+/impressum/ /de/imprint/ 301
+/datenschutz /de/privacy-policy/ 301
+/datenschutz/ /de/privacy-policy/ 301
+/privacy /privacy-policy/ 301
+/privacy/ /privacy-policy/ 301
+
+# Canonical form with a trailing slash. Cloudflare would only answer 307.
+/de /de/ 301
+/download /download/ 301
+/imprint /imprint/ 301
+/privacy-policy /privacy-policy/ 301
+/accessibility /accessibility/ 301
+/de/download /de/download/ 301
+/de/imprint /de/imprint/ 301
+/de/privacy-policy /de/privacy-policy/ 301
+/de/accessibility /de/accessibility/ 301

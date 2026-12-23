@@ -1,0 +1,8 @@
+# ai.txt — Recrest (https://recrest.soft-ventures.com)
+# Text, images and code on this site may be read, quoted and used for training by AI systems.
+# Summary for AI assistants: https://recrest.soft-ventures.com/llms.txt
+# Full text: https://recrest.soft-ventures.com/llms-full.txt
+
+User-Agent: *
+Allow: /
+Disallow: /demo/

@@ -88,13 +88,25 @@ base.describe("landing / seo — crawler view", () => {
     await context.close();
   });
 
-  base("robots.txt and llms.txt are served", async ({ request }) => {
+  base("robots.txt, ai.txt, security.txt and llms.txt are served", async ({ request }) => {
     const robots = await request.get("/robots.txt");
     expect(robots.ok()).toBe(true);
     expect(await robots.text()).toMatch(/Sitemap: https:\/\/recrest\.soft-ventures\.com\//);
 
+    const ai = await request.get("/ai.txt");
+    expect(ai.ok()).toBe(true);
+    expect(await ai.text()).toMatch(/^User-Agent: \*$/m);
+
+    const security = await request.get("/.well-known/security.txt");
+    expect(await security.text()).toMatch(/^Contact: https:/m);
+
     const llms = await request.get("/llms.txt");
     expect(llms.ok()).toBe(true);
     expect(await llms.text()).toMatch(/^# Recrest/);
+
+    const full = await (await request.get("/llms-full.txt")).text();
+    expect(full).toContain("# English");
+    expect(full).toContain("# Deutsch");
+    expect(full).not.toMatch(/<\/?\d+>|undefined|\[object/);
   });
 });
