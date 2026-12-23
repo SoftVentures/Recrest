@@ -67,6 +67,7 @@
     "mainHeaderSub_other": "{{count}} projects",
     "demo": {
       "title": "Recrest live demo",
+      "posterAlt": "Recrest dashboard with local repositories, open merge requests and commit activity",
       "cta": "Try the live demo",
       "hint": "Seeded sample data — no backend, nothing leaves your browser.",
       "openExternal": "Open demo",

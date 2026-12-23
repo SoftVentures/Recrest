@@ -4,6 +4,7 @@ import { HeroDemo, ScrollToTop } from "../../components/islands";
 import { getI18n } from "../../i18n";
 import type { Locale } from "../../i18n/locales";
 import BaseLayout from "../../layouts/BaseLayout.astro";
+import { getDemoPosters } from "../../lib/demoPosters";
 import { getFaq } from "../../lib/faq";
 import { localeStaticPaths } from "../../lib/routes";
 
@@ -12,6 +13,7 @@ export const getStaticPaths = localeStaticPaths;
 const { locale } = Astro.props as { locale: Locale };
 const t = getI18n(locale).t;
 const description = t("meta.home.description");
+const posters = await getDemoPosters(locale);
 const featureKeys = ["repos", "prs", "ci", "git", "activity", "keyboard"] as const;
 ---
 
@@ -29,7 +31,7 @@ const featureKeys = ["repos", "prs", "ci", "git", "activity", "keyboard"] as con
 >
   <main id="main">
     <Hero locale={locale}>
-      <HeroDemo slot="demo" client:load locale={locale} />
+      <HeroDemo slot="demo" client:idle locale={locale} posters={posters} />
     </Hero>
     <Features locale={locale} />
     <Privacy locale={locale} />

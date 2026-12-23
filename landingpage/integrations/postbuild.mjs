@@ -51,10 +51,9 @@ export function contentSecurityPolicy(documents) {
 }
 
 /**
- * The live demo is the app itself: it brings an inline boot script, and it
- * would fetch commit avatars from Gravatar. Limiting it to its own origin
- * keeps the promise next to it ("nothing leaves your browser"); the app falls
- * back to initials.
+ * The live demo is the app itself and brings an inline boot script. Limiting it
+ * to its own origin enforces the promise next to it ("nothing leaves your
+ * browser"), whatever the app would load elsewhere.
  */
 const DEMO_CSP = [
   "default-src 'self'",

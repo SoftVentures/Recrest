@@ -110,6 +110,12 @@ async function bootstrap(): Promise<void> {
     </React.StrictMode>,
   );
 
+  // Same inline-literal rule as above: keeps the demo bridge out of real builds.
+  if (import.meta.env.MODE === "demo") {
+    const { announceDemoReady } = await import("@/lib/demo/demoBridge");
+    announceDemoReady();
+  }
+
   // Reveal the main window AFTER the WebKit GPU compositor has actually
   // engaged the backdrop-filter layer. The window config has
   // `visible: false` to suppress macOS's cold-boot animation, but if we

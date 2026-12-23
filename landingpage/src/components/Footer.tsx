@@ -41,14 +41,14 @@ export function Footer({ languageSwitcher }: Props) {
 
           <div className="footer-cols">
             <div className="footer-col">
-              <h4>{t("footer.columns.product")}</h4>
+              <h2>{t("footer.columns.product")}</h2>
               <a href={sectionPath("features", locale)}>{t("footer.links.overview")}</a>
               <a href={sectionPath("privacy", locale)}>{t("footer.links.privacy")}</a>
               <a href={sectionPath("faq", locale)}>{t("footer.links.faq")}</a>
               <a href={pagePath("download", locale)}>{t("footer.links.download")}</a>
             </div>
             <div className="footer-col">
-              <h4>{t("footer.columns.project")}</h4>
+              <h2>{t("footer.columns.project")}</h2>
               <a href={__REPO_URL__} target="_blank" rel="noreferrer noopener">
                 {t("footer.links.github")}
               </a>
@@ -67,7 +67,7 @@ export function Footer({ languageSwitcher }: Props) {
               </a>
             </div>
             <div className="footer-col">
-              <h4>{t("footer.columns.legal")}</h4>
+              <h2>{t("footer.columns.legal")}</h2>
               <a href={pagePath("imprint", locale)}>{t("legal.nav.imprint")}</a>
               <a href={pagePath("privacy-policy", locale)}>{t("legal.nav.privacyPolicy")}</a>
               <a href={pagePath("accessibility", locale)}>{t("legal.nav.accessibility")}</a>

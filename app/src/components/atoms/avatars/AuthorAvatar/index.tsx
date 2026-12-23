@@ -73,8 +73,9 @@ function AuthorAvatar({ name, email, avatarUrl, size = 24 }: Props) {
 
   useEffect(() => {
     // Skip Gravatar entirely when the provider already gave us an avatar,
-    // when the author is a bot, or when we have no email to hash.
-    if (providerUrl || bot || !email || gravatarFailed) {
+    // when the author is a bot, or when we have no email to hash. The public
+    // live demo never contacts third parties: its seeded authors get initials.
+    if (import.meta.env.MODE === "demo" || providerUrl || bot || !email || gravatarFailed) {
       setGravatarSrc(null);
       return;
     }

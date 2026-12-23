@@ -4,6 +4,7 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "capture:demo-posters": "node scripts/capture-demo-posters.mjs",
     "test:ts": "tsc --noEmit",
     "test:e2e": "playwright test",
     "test:e2e:landing": "playwright test --project=landing-desktop --project=landing-mobile",
