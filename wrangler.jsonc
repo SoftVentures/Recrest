@@ -1,0 +1,30 @@
+// Cloudflare Worker that serves the landingpage (incl. the live demo under
+// /demo/) as static assets at https://recrest.soft-ventures.com.
+//
+// Built and deployed by Cloudflare's Workers Builds Git integration, managed in
+// the dashboard (Workers & Pages → recrest → Settings → Build):
+//   build command   yarn build:cloudflare   (download guard, landingpage, demo)
+//   deploy command  npx wrangler deploy     (production branch: main)
+//   build variables CLOUDFLARE_WEB_ANALYTICS_TOKEN (optional; the imprint comes
+//                   from soft-ventures.com)
+// Every other branch only gets `wrangler versions upload`, never deployed.
+//
+// `custom_domain: true` makes wrangler attach the hostname to this Worker and
+// create its DNS record + certificate — the `soft-ventures.com` zone has to be
+// in the same Cloudflare account as the Worker.
+{
+  "name": "recrest",
+  "compatibility_date": "2026-11-01",
+  "assets": {
+    "directory": "./landingpage/dist",
+    // Unknown paths get the prerendered 404 page (dist/404.html) with a real
+    // 404 status. No SPA fallback: it would answer `/demo/<route>` with the
+    // landingpage, not the demo app (accepted gap, see the "Landingpage live
+    // demo" section in CLAUDE.md). `/download` → `/download/` redirects are
+    // the default `html_handling` (auto-trailing-slash).
+    "not_found_handling": "404-page",
+  },
+  "routes": [{ "pattern": "recrest.soft-ventures.com", "custom_domain": true }],
+  "workers_dev": false,
+  "preview_urls": false,
+}

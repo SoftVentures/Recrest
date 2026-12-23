@@ -46,7 +46,7 @@ export function DownloadCard({ os, highlighted = false }: Props) {
               return (
                 <li key={channel.filename}>
                   <a
-                    href={buildDownloadUrl(__REPO_URL__, channel.filename)}
+                    href={buildDownloadUrl(__REPO_URL__, __APP_VERSION__, channel.filename)}
                     className="btn btn-primary download-card__btn"
                     download
                   >

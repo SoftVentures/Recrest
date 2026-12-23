@@ -1,7 +1,9 @@
+import type { ComponentType } from "react";
+
 import { Box, Typography } from "@mui/material";
 import { styled } from "@mui/material/styles";
 
-import { motion } from "motion/react";
+import { type HTMLMotionProps, motion } from "motion/react";
 
 import { MONO_STACK } from "@/lib/utils/appearance.utils";
 import { fontPxToRem, pxToRem, pxToRems } from "@/theme/scale";
@@ -243,9 +245,14 @@ export const CardGrid = styled(Box)({
 // it wraps (the local `Card` or a `GeneralCard`-based CiCard/DeploymentsCard)
 // to fill the full cell height — that's what makes the heights equal without
 // touching each card component. `full` spans the whole row for a lone last card.
-export const CardSlot = styled(motion.div, {
-  shouldForwardProp: (p) => p !== "full",
-})<{ full?: boolean }>(({ full }) => ({
+// Explicitly typed: motion >= 15 routes `MotionProps` through an internal
+// module that declaration emit cannot name (TS4023) without the annotation.
+export const CardSlot: ComponentType<HTMLMotionProps<"div"> & { full?: boolean }> = styled(
+  motion.div,
+  {
+    shouldForwardProp: (p) => p !== "full",
+  },
+)<{ full?: boolean }>(({ full }) => ({
   display: "flex",
   flexDirection: "column",
   minWidth: 0,

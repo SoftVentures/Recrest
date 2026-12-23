@@ -1,4 +1,30 @@
 {
+  "meta": {
+    "home": {
+      "title": "Recrest — All your local Git repos in one native dashboard",
+      "description": "Free, open-source desktop app for macOS, Windows & Linux. See every local Git repo, its status, pull requests and CI checks from GitHub, GitLab and Bitbucket."
+    },
+    "download": {
+      "title": "Download Recrest for macOS, Windows and Linux",
+      "description": "Free installers for macOS (Apple Silicon & Intel), Windows (x64 & ARM64) and Linux (.deb, .rpm, AUR) — with first-run steps for the unsigned builds."
+    },
+    "imprint": {
+      "title": "Imprint — Recrest",
+      "description": "Legal information about the provider of the Recrest website pursuant to § 5 DDG."
+    },
+    "privacyPolicy": {
+      "title": "Privacy policy — Recrest",
+      "description": "How the Recrest website and desktop app handle personal data: no cookies, no ad tracking, no telemetry in the app."
+    },
+    "accessibility": {
+      "title": "Accessibility statement — Recrest",
+      "description": "Recrest's commitment to WCAG 2.1 AA: accessibility features of the website and desktop app, known limitations and how to give feedback."
+    },
+    "notFound": {
+      "title": "Page not found — Recrest",
+      "description": "This page does not exist."
+    }
+  },
   "nav": {
     "overview": "Overview",
     "privacy": "Local-first",
@@ -6,7 +32,9 @@
     "github": "GitHub",
     "download": "Download",
     "toggleTheme": "Toggle theme",
-    "menu": "Open menu"
+    "menu": "Open menu",
+    "faq": "FAQ",
+    "label": "Main"
   },
   "hero": {
     "eyebrow": "v{{version}} — Git actions + full GitLab & Bitbucket support",
@@ -63,7 +91,39 @@
       "groupRepos_one": "{{count}} repo",
       "groupRepos_other": "{{count}} repos",
       "stars_one": "{{count}} star",
-      "stars_other": "{{count}} stars"
+      "stars_other": "{{count}} stars",
+      "loading": "Loading demo …"
+    }
+  },
+  "features": {
+    "eyebrow": "Features",
+    "title": "Everything about your repos. <1>One window.</1>",
+    "body": "Point Recrest at the folders where you keep your code. It finds every Git repository and keeps its state current — locally, in real time.",
+    "items": {
+      "repos": {
+        "title": "Every repository at a glance",
+        "body": "Branch, ahead/behind, changed files and last commit for every local repo. File-system watching keeps the status live — no manual refresh."
+      },
+      "prs": {
+        "title": "Pull & merge requests",
+        "body": "Open PRs and MRs from GitHub, GitLab and Bitbucket in one list, with diffs and inline comments."
+      },
+      "ci": {
+        "title": "CI checks & pipelines",
+        "body": "GitHub Actions, GitLab and Bitbucket Pipelines: follow runs, trigger or cancel workflows and see deployment status."
+      },
+      "git": {
+        "title": "Everyday Git actions",
+        "body": "Stage, discard, commit and stash, fetch and pull all repos at once, clean up stale branches — without a terminal."
+      },
+      "activity": {
+        "title": "Activity & insights",
+        "body": "Commit history, author leaderboards, streaks, CI health, time-to-merge and language breakdown — all computed on your machine."
+      },
+      "keyboard": {
+        "title": "Keyboard-first",
+        "body": "Ctrl/Cmd + K opens the command palette. Jump into any repo, or open it in your IDE or terminal."
+      }
     }
   },
   "privacy": {
@@ -86,7 +146,7 @@
     "bullets": {
       "noServers": {
         "title": "No Recrest servers.",
-        "body": "No telemetry, no analytics. Your repo list never leaves your disk."
+        "body": "The app has no telemetry and no analytics. Your repo list never leaves your disk."
       },
       "keychain": {
         "title": "Tokens stay in your OS keychain.",
@@ -101,6 +161,50 @@
         "body": "Local status keeps updating. Remote state resumes when you're back online."
       }
     }
+  },
+  "faq": {
+    "eyebrow": "FAQ",
+    "title": "Questions, answered.",
+    "body": "Everything worth knowing before you install Recrest: what it does, what it costs, and what happens to your data.",
+    "more": "Still have a question? <1>Ask in GitHub Discussions</1>.",
+    "items": [
+      {
+        "q": "What is Recrest?",
+        "a": "Recrest is a free, open-source desktop app for macOS, Windows and Linux that shows all your local Git repositories in one dashboard: working-tree status, branches, open pull and merge requests, and CI checks from GitHub, GitLab and Bitbucket."
+      },
+      {
+        "q": "Is Recrest free?",
+        "a": "Yes. Recrest is free and open source under the MIT license. There is no paid tier, no account and no sign-up."
+      },
+      {
+        "q": "Does Recrest upload my code or my repository list?",
+        "a": "No. Recrest reads your repositories directly from disk and talks to the GitHub, GitLab and Bitbucket APIs straight from your machine. The app has no Recrest server, no telemetry and no analytics. Crash reports are off by default and are only sent if you opt in."
+      },
+      {
+        "q": "Which Git hosting providers does Recrest support?",
+        "a": "GitHub, GitLab and Bitbucket. For all three, Recrest shows pull and merge requests, diffs with inline comments, CI and pipeline runs, and deployment status. You connect with a personal access token (GitHub, GitLab) or an app password (Bitbucket)."
+      },
+      {
+        "q": "Where are my access tokens stored?",
+        "a": "In your operating system's keychain: macOS Keychain, Windows Credential Manager or the Secret Service on Linux. Recrest never writes them to a settings file."
+      },
+      {
+        "q": "Which operating systems are supported?",
+        "a": "macOS 11 or later (Apple Silicon and Intel), Windows 10 and 11 (x64 and ARM64), and Linux on x64 as a .deb or .rpm package or from the AUR."
+      },
+      {
+        "q": "How much disk space and memory does Recrest need?",
+        "a": "Very little. Recrest is built with Rust and Tauri instead of Electron: the app bundle is about 12 MB and it uses less than 80 MB of RAM when idle."
+      },
+      {
+        "q": "Does Recrest replace my Git client?",
+        "a": "Not entirely. Recrest is built for the overview across many repositories and for everyday actions such as staging, committing, stashing, fetching and pulling. For in-depth history work like interactive rebases you keep using the Git CLI or your usual Git client."
+      },
+      {
+        "q": "Why does my operating system warn me when I install Recrest?",
+        "a": "The installers are not code-signed yet, because Apple's and Microsoft's signing programs cost money the open-source project does not have. The builds come straight from the tagged source on GitHub Actions; the download page explains the first-run steps for each platform."
+      }
+    ]
   },
   "contribute": {
     "eyebrow": "Open Source",
@@ -143,10 +247,12 @@
       "issues": "Issues",
       "discussions": "Discussions",
       "license": "License (MIT)",
-      "credits": "Credits"
+      "credits": "Credits",
+      "faq": "FAQ"
     },
     "copyright": "© {{year}} Recrest · Released under MIT · v{{version}}",
-    "language": "Language"
+    "language": "Language",
+    "madeBy": "A product by <1>{{company}}</1>."
   },
   "a11y": {
     "skipToContent": "Skip to main content",
@@ -215,7 +321,14 @@
       "copyrightBody": "The content created by the site operators on this website — in particular texts, graphics and the Recrest logo — is subject to German copyright law. The source code of the Recrest application, by contrast, is open source and licensed under the MIT license; it may be used, modified and redistributed freely within the terms of that license, including for commercial purposes. Insofar as content on this website was not created by the operator, the copyrights of third parties are respected and marked as such. Should you become aware of a copyright infringement, please notify us and we will remove the relevant content immediately.",
       "missing": {
         "title": "Imprint unavailable",
-        "body": "The imprint has not been configured for this deployment. Please set the following environment variables at build time: {{keys}}."
+        "body": "The provider data could not be read at build time. Missing: {{keys}}."
+      },
+      "owner": "Proprietor: {{name}}",
+      "details": {
+        "legalForm": "Legal form",
+        "register": "Register entry",
+        "vatId": "VAT ID (§ 27a UStG)",
+        "businessId": "Business ID (§ 139c AO)"
       }
     },
     "privacy": {
@@ -231,16 +344,29 @@
         "crashReporting": "Crash reports from the desktop application",
         "external": "External links",
         "rights": "Your rights",
-        "changes": "Changes to this policy"
+        "changes": "Changes to this policy",
+        "analytics": "Web analytics with Cloudflare Web Analytics"
       },
-      "hostingBody": "This website is hosted on GitHub Pages (GitHub, Inc., 88 Colin P Kelly Jr St, San Francisco, CA 94107, USA). GitHub may process request metadata such as your IP address, the user agent of your browser and the time of the request for the purpose of operating the service and protecting it from abuse. The processing takes place on the basis of Art. 6 (1) lit. f GDPR (legitimate interest in providing a secure and stable service). For further information see the <1>GitHub Privacy Statement</1>.",
+      "hostingBody": "This website is hosted by Cloudflare (Cloudflare, Inc., 101 Townsend St, San Francisco, CA 94107, USA) and delivered through its global network. When you visit it, Cloudflare processes request metadata such as your IP address, the user agent of your browser and the time of the request in order to deliver the website and protect it against attacks and abuse. The processing takes place on the basis of Art. 6 (1) lit. f GDPR (legitimate interest in providing a secure and stable service). Cloudflare is certified under the EU-U.S. Data Privacy Framework, so transfers to the USA are based on the European Commission's adequacy decision (Art. 45 GDPR). Cloudflare processes the data on our behalf under a data processing agreement (Art. 28 GDPR). For further information see the <1>Cloudflare Privacy Policy</1>.",
       "fontsBody": "The fonts used on this website (Inter and JetBrains Mono) are served directly from our own origin. No external font services such as Google Fonts are embedded, so loading the fonts transmits no IP address or other personal data to third parties.",
-      "storageBody": "This website stores your display preferences in your browser's local storage so they persist on your next visit — specifically your language preference (key \"recrest-landing-locale\") and your colour theme (key \"recrest-landing-theme\"). This storage is technically necessary for the bilingual operation and theme selection of the site and does not require consent under § 25 (2) TDDDG. The data stays on your device only, is never transmitted to us and is not used for tracking. We do not use cookies.",
+      "storageBody": "This website stores your display preferences in your browser's local storage so they persist on your next visit — specifically your language preference (key \"recrest-landing-locale\") and your colour theme (key \"recrest-landing-theme\"). This storage is technically necessary for the bilingual operation and theme selection of the site and does not require consent under § 25 (2) TDDDG. The data stays on your device only, is never transmitted to us and is not used for tracking. The embedded live demo stores its own settings in the same way. We do not use cookies.",
       "logsBody": "We do not run our own analytics, trackers or comparable services. No personal data is collected by us through this website for analytics or marketing purposes.",
       "crashReportingBody": "The separately installable Recrest desktop application can send optional crash reports via the Sentry service (Functional Software, Inc.). This feature is disabled by default and must be explicitly enabled in the application's settings (opt-in). Only after you enable it are technical diagnostic data such as the error message, stack trace and operating-system and version details transmitted in the event of an error, in order to fix bugs (Art. 6 (1) lit. a GDPR). No crash reporting takes place on this website.",
       "externalBody": "This site links to external services such as GitHub repositories, GitHub Discussions and release downloads. When you follow a link, the linked service receives your request and may process your data according to its own privacy policy.",
       "rightsBody": "Under the GDPR you have the right to access (Art. 15), rectification (Art. 16), erasure (Art. 17) and restriction of processing (Art. 18), to object (Art. 21) and to data portability (Art. 20). Please contact the data controller listed in the imprint to exercise these rights. You also have the right to lodge a complaint with a data protection supervisory authority if you believe that the processing of your personal data infringes the GDPR (Art. 77 GDPR).",
-      "changesBody": "We may update this privacy policy when the technical or legal situation changes. The current version is always available on this page."
+      "changesBody": "We may update this privacy policy when the technical or legal situation changes. The current version is always available on this page.",
+      "analytics": {
+        "purpose": "To understand which content is read and how fast the pages load, we use Cloudflare Web Analytics, another service of our hosting provider Cloudflare. It loads an analytics script from static.cloudflareinsights.com, which for technical reasons transmits your IP address to Cloudflare. According to Cloudflare, the service uses neither cookies nor your browser's local storage and does not recognise visitors by IP address, user agent or other characteristics (no fingerprinting).",
+        "data": "The data collected includes the page visited and the time, the referrer, the approximate country, browser, operating system and device type, and loading times. We only receive aggregated statistics that do not allow conclusions about individuals. The live demo and the desktop application are not measured.",
+        "basis": "The legal basis is Art. 6 (1) lit. f GDPR; our legitimate interest lies in improving and technically optimising the website. The same data processing agreement and the same safeguards for transfers to the USA apply as for hosting.",
+        "optOut": "You can object to web analytics for this browser at any time. Your decision is stored in your browser's local storage (key \"{{key}}\"), and the analytics script is no longer loaded afterwards. Without JavaScript, nothing is measured.",
+        "statusOn": "Web analytics is active (no cookies, no recognition of visitors). An objection takes effect from the next page view.",
+        "statusOff": "Web analytics is disabled for this browser.",
+        "statusBlocked": "Your browser blocks local storage. You can object by email to the address above.",
+        "statusNoJs": "Without JavaScript, nothing is measured.",
+        "object": "Object to web analytics",
+        "allow": "Allow web analytics again"
+      }
     },
     "accessibility": {
       "title": "Accessibility statement",
@@ -266,5 +392,11 @@
       "feedbackBody": "If you encounter barriers on this website or in the desktop application, please contact us at <1>{{email}}</1>. We will respond as quickly as possible.",
       "created": "This accessibility statement was created and last reviewed on {{date}}."
     }
+  },
+  "notFound": {
+    "title": "Page not found",
+    "body": "The page you are looking for does not exist or has moved.",
+    "cta": "Back to homepage",
+    "download": "Go to downloads"
   }
 }

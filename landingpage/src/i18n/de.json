@@ -1,4 +1,30 @@
 {
+  "meta": {
+    "home": {
+      "title": "Recrest — Alle lokalen Git-Repos in einem nativen Dashboard",
+      "description": "Kostenlose Open-Source-Desktop-App für macOS, Windows & Linux: alle lokalen Git-Repos, ihr Status, Pull Requests und CI-Checks von GitHub, GitLab und Bitbucket."
+    },
+    "download": {
+      "title": "Recrest herunterladen für macOS, Windows und Linux",
+      "description": "Kostenlose Installer für macOS (Apple Silicon & Intel), Windows (x64 & ARM64) und Linux (.deb, .rpm, AUR) — mit Schritten für den ersten Start der unsignierten Builds."
+    },
+    "imprint": {
+      "title": "Impressum — Recrest",
+      "description": "Angaben zum Anbieter der Recrest-Website gemäß § 5 DDG."
+    },
+    "privacyPolicy": {
+      "title": "Datenschutzerklärung — Recrest",
+      "description": "Wie die Recrest-Website und die Desktop-App mit personenbezogenen Daten umgehen: keine Cookies, kein Werbe-Tracking, keine Telemetrie in der App."
+    },
+    "accessibility": {
+      "title": "Erklärung zur Barrierefreiheit — Recrest",
+      "description": "Recrests Anspruch an WCAG 2.1 AA: Barrierefreiheits-Funktionen von Website und Desktop-App, bekannte Einschränkungen und Feedback-Möglichkeiten."
+    },
+    "notFound": {
+      "title": "Seite nicht gefunden — Recrest",
+      "description": "Diese Seite existiert nicht."
+    }
+  },
   "nav": {
     "overview": "Überblick",
     "privacy": "Lokal-first",
@@ -6,7 +32,9 @@
     "github": "GitHub",
     "download": "Download",
     "toggleTheme": "Design umschalten",
-    "menu": "Menü öffnen"
+    "menu": "Menü öffnen",
+    "faq": "FAQ",
+    "label": "Hauptnavigation"
   },
   "hero": {
     "eyebrow": "v{{version}} — Git-Aktionen + volle GitLab- & Bitbucket-Unterstützung",
@@ -63,7 +91,39 @@
       "groupRepos_one": "{{count}} Repo",
       "groupRepos_other": "{{count}} Repos",
       "stars_one": "{{count}} Star",
-      "stars_other": "{{count}} Stars"
+      "stars_other": "{{count}} Stars",
+      "loading": "Demo wird geladen …"
+    }
+  },
+  "features": {
+    "eyebrow": "Funktionen",
+    "title": "Alles über deine Repos. <1>Ein Fenster.</1>",
+    "body": "Zeig Recrest die Ordner, in denen dein Code liegt. Es findet jedes Git-Repository und hält seinen Zustand aktuell — lokal und in Echtzeit.",
+    "items": {
+      "repos": {
+        "title": "Jedes Repository auf einen Blick",
+        "body": "Branch, Ahead/Behind, geänderte Dateien und letzter Commit für jedes lokale Repo. Dateisystem-Watching hält den Status live — ohne manuelles Aktualisieren."
+      },
+      "prs": {
+        "title": "Pull & Merge Requests",
+        "body": "Offene PRs und MRs von GitHub, GitLab und Bitbucket in einer Liste, mit Diffs und Inline-Kommentaren."
+      },
+      "ci": {
+        "title": "CI-Checks & Pipelines",
+        "body": "GitHub Actions, GitLab- und Bitbucket-Pipelines: Läufe verfolgen, Workflows starten oder abbrechen und den Deployment-Status sehen."
+      },
+      "git": {
+        "title": "Git-Aktionen für den Alltag",
+        "body": "Stagen, verwerfen, committen und stashen, alle Repos auf einmal fetchen und pullen, alte Branches aufräumen — ohne Terminal."
+      },
+      "activity": {
+        "title": "Aktivität & Insights",
+        "body": "Commit-Verlauf, Autoren-Ranglisten, Streaks, CI-Gesundheit, Time-to-Merge und Sprachverteilung — alles auf deinem Rechner berechnet."
+      },
+      "keyboard": {
+        "title": "Tastatur zuerst",
+        "body": "Strg/Cmd + K öffnet die Befehlspalette. Spring in jedes Repo oder öffne es in deiner IDE oder im Terminal."
+      }
     }
   },
   "privacy": {
@@ -86,7 +146,7 @@
     "bullets": {
       "noServers": {
         "title": "Keine Recrest-Server.",
-        "body": "Keine Telemetrie, keine Analytics. Deine Repo-Liste verlässt nie deine Festplatte."
+        "body": "Die App hat keine Telemetrie und keine Analytics. Deine Repo-Liste verlässt nie deine Festplatte."
       },
       "keychain": {
         "title": "Tokens bleiben im OS-Keychain.",
@@ -101,6 +161,50 @@
         "body": "Lokaler Status aktualisiert sich weiter. Remote-Zustand läuft weiter, sobald du wieder online bist."
       }
     }
+  },
+  "faq": {
+    "eyebrow": "FAQ",
+    "title": "Fragen und Antworten.",
+    "body": "Alles, was du vor der Installation wissen solltest: was Recrest kann, was es kostet und was mit deinen Daten passiert.",
+    "more": "Noch eine Frage offen? <1>Stell sie in den GitHub Discussions</1>.",
+    "items": [
+      {
+        "q": "Was ist Recrest?",
+        "a": "Recrest ist eine kostenlose Open-Source-Desktop-App für macOS, Windows und Linux, die alle deine lokalen Git-Repositories in einem Dashboard zeigt: Working-Tree-Status, Branches, offene Pull und Merge Requests sowie CI-Checks von GitHub, GitLab und Bitbucket."
+      },
+      {
+        "q": "Ist Recrest kostenlos?",
+        "a": "Ja. Recrest ist kostenlos und Open Source unter der MIT-Lizenz. Es gibt keine Bezahlversion, kein Konto und keine Registrierung."
+      },
+      {
+        "q": "Lädt Recrest meinen Code oder meine Repository-Liste hoch?",
+        "a": "Nein. Recrest liest deine Repositories direkt von der Festplatte und spricht von deinem Rechner aus direkt mit den APIs von GitHub, GitLab und Bitbucket. Die App hat keinen Recrest-Server, keine Telemetrie und keine Analytics. Absturzberichte sind standardmäßig aus und werden nur gesendet, wenn du sie aktivierst."
+      },
+      {
+        "q": "Welche Git-Hoster unterstützt Recrest?",
+        "a": "GitHub, GitLab und Bitbucket. Für alle drei zeigt Recrest Pull und Merge Requests, Diffs mit Inline-Kommentaren, CI- und Pipeline-Läufe sowie den Deployment-Status. Verbunden wird mit einem Personal Access Token (GitHub, GitLab) oder einem App-Passwort (Bitbucket)."
+      },
+      {
+        "q": "Wo werden meine Zugangstokens gespeichert?",
+        "a": "Im Schlüsselbund deines Betriebssystems: macOS Keychain, Windows Credential Manager oder Secret Service unter Linux. Recrest schreibt sie nie in eine Einstellungsdatei."
+      },
+      {
+        "q": "Welche Betriebssysteme werden unterstützt?",
+        "a": "macOS 11 oder neuer (Apple Silicon und Intel), Windows 10 und 11 (x64 und ARM64) sowie Linux auf x64 als .deb- oder .rpm-Paket oder aus dem AUR."
+      },
+      {
+        "q": "Wie viel Speicher und Arbeitsspeicher braucht Recrest?",
+        "a": "Sehr wenig. Recrest ist mit Rust und Tauri statt Electron gebaut: Das App-Bundle ist etwa 12 MB groß und braucht im Leerlauf weniger als 80 MB RAM."
+      },
+      {
+        "q": "Ersetzt Recrest meinen Git-Client?",
+        "a": "Nicht ganz. Recrest ist für den Überblick über viele Repositories und für alltägliche Aktionen wie Stagen, Committen, Stashen, Fetchen und Pullen gebaut. Für tiefere Arbeit an der Historie wie interaktive Rebases nutzt du weiter die Git-CLI oder deinen gewohnten Git-Client."
+      },
+      {
+        "q": "Warum warnt mein Betriebssystem bei der Installation?",
+        "a": "Die Installer sind noch nicht code-signiert, weil die Signaturprogramme von Apple und Microsoft Geld kosten, das das Open-Source-Projekt nicht hat. Die Builds entstehen direkt aus dem getaggten Quellcode auf GitHub Actions; die Download-Seite erklärt die Schritte für den ersten Start auf jeder Plattform."
+      }
+    ]
   },
   "contribute": {
     "eyebrow": "Open Source",
@@ -143,10 +247,12 @@
       "issues": "Issues",
       "discussions": "Diskussionen",
       "license": "Lizenz (MIT)",
-      "credits": "Mitwirkende"
+      "credits": "Mitwirkende",
+      "faq": "FAQ"
     },
     "copyright": "© {{year}} Recrest · Unter MIT veröffentlicht · v{{version}}",
-    "language": "Sprache"
+    "language": "Sprache",
+    "madeBy": "Ein Produkt von <1>{{company}}</1>."
   },
   "a11y": {
     "skipToContent": "Zum Hauptinhalt springen",
@@ -215,7 +321,14 @@
       "copyrightBody": "Die durch die Seitenbetreiber erstellten Inhalte dieser Website – insbesondere Texte, Grafiken und das Recrest-Logo – unterliegen dem deutschen Urheberrecht. Der Quellcode der Anwendung Recrest hingegen ist quelloffen und steht unter der MIT-Lizenz; er darf im Rahmen dieser Lizenz frei genutzt, verändert und weitergegeben werden, auch zu kommerziellen Zwecken. Soweit Inhalte dieser Website nicht vom Betreiber erstellt wurden, werden die Urheberrechte Dritter beachtet und entsprechend gekennzeichnet. Bei Bekanntwerden von Rechtsverletzungen werden wir entsprechende Inhalte umgehend entfernen.",
       "missing": {
         "title": "Impressum nicht konfiguriert",
-        "body": "Für dieses Deployment wurde kein Impressum hinterlegt. Bitte folgende Umgebungsvariablen zur Build-Zeit setzen: {{keys}}."
+        "body": "Die Anbieterdaten konnten beim Build nicht gelesen werden. Es fehlt: {{keys}}."
+      },
+      "owner": "Inhaber: {{name}}",
+      "details": {
+        "legalForm": "Rechtsform",
+        "register": "Registereintrag",
+        "vatId": "Umsatzsteuer-ID (§ 27a UStG)",
+        "businessId": "Wirtschafts-ID (§ 139c AO)"
       }
     },
     "privacy": {
@@ -231,16 +344,29 @@
         "crashReporting": "Fehlerberichte der Desktop-Anwendung",
         "external": "Externe Links",
         "rights": "Deine Rechte",
-        "changes": "Änderungen dieser Erklärung"
+        "changes": "Änderungen dieser Erklärung",
+        "analytics": "Reichweitenmessung mit Cloudflare Web Analytics"
       },
-      "hostingBody": "Diese Website wird auf GitHub Pages (GitHub, Inc., 88 Colin P Kelly Jr St, San Francisco, CA 94107, USA) gehostet. GitHub kann dabei Metadaten wie deine IP-Adresse, den User-Agent deines Browsers und den Zeitpunkt der Anfrage verarbeiten, um den Dienst bereitzustellen und vor Missbrauch zu schützen. Die Verarbeitung erfolgt auf Grundlage von Art. 6 Abs. 1 lit. f DSGVO (berechtigtes Interesse an einer sicheren und stabilen Bereitstellung). Weitere Informationen findest du in der <1>Datenschutzerklärung von GitHub</1>.",
+      "hostingBody": "Diese Website wird von Cloudflare (Cloudflare, Inc., 101 Townsend St, San Francisco, CA 94107, USA) gehostet und über dessen weltweites Netzwerk ausgeliefert. Beim Aufruf verarbeitet Cloudflare Metadaten wie deine IP-Adresse, den User-Agent deines Browsers und den Zeitpunkt der Anfrage, um die Website auszuliefern und vor Angriffen und Missbrauch zu schützen. Die Verarbeitung erfolgt auf Grundlage von Art. 6 Abs. 1 lit. f DSGVO (berechtigtes Interesse an einer sicheren und stabilen Bereitstellung). Cloudflare ist unter dem EU-US Data Privacy Framework zertifiziert; die Übermittlung in die USA stützt sich damit auf den Angemessenheitsbeschluss der EU-Kommission (Art. 45 DSGVO). Cloudflare verarbeitet die Daten in unserem Auftrag auf Grundlage eines Auftragsverarbeitungsvertrags (Art. 28 DSGVO). Weitere Informationen findest du in der <1>Datenschutzerklärung von Cloudflare</1>.",
       "fontsBody": "Die auf dieser Website verwendeten Schriftarten (Inter und JetBrains Mono) werden direkt von unserem eigenen Server ausgeliefert. Es werden keine externen Schrift-Dienste wie Google Fonts eingebunden; beim Laden der Schriften wird daher keine IP-Adresse und werden keine sonstigen personenbezogenen Daten an Dritte übertragen.",
-      "storageBody": "Diese Website speichert deine Anzeige-Einstellungen im lokalen Speicher (localStorage) deines Browsers, damit sie bei deinem nächsten Besuch erhalten bleiben – konkret deine Sprachpräferenz (Schlüssel „recrest-landing-locale“) und dein Farbschema (Schlüssel „recrest-landing-theme“). Diese Speicherung ist technisch notwendig für den zweisprachigen Betrieb und die Designauswahl und bedarf gemäß § 25 Abs. 2 TDDDG keiner Einwilligung. Die Daten verbleiben ausschließlich auf deinem Gerät, werden nicht an uns übermittelt und dienen nicht der Nachverfolgung. Cookies setzen wir nicht ein.",
+      "storageBody": "Diese Website speichert deine Anzeige-Einstellungen im lokalen Speicher (localStorage) deines Browsers, damit sie bei deinem nächsten Besuch erhalten bleiben – konkret deine Sprachpräferenz (Schlüssel „recrest-landing-locale“) und dein Farbschema (Schlüssel „recrest-landing-theme“). Diese Speicherung ist technisch notwendig für den zweisprachigen Betrieb und die Designauswahl und bedarf gemäß § 25 Abs. 2 TDDDG keiner Einwilligung. Die Daten verbleiben ausschließlich auf deinem Gerät, werden nicht an uns übermittelt und dienen nicht der Nachverfolgung. Die eingebettete Live-Demo speichert ihre eigenen Einstellungen auf dieselbe Weise. Cookies setzen wir nicht ein.",
       "logsBody": "Wir selbst betreiben keine Analyse-Tools, Tracker oder vergleichbare Dienste. Es werden durch uns über diese Website keine personenbezogenen Daten zu Analyse- oder Marketingzwecken erhoben.",
       "crashReportingBody": "Die separat installierbare Desktop-Anwendung Recrest kann optionale Absturzberichte über den Dienst Sentry (Functional Software, Inc.) versenden. Diese Funktion ist standardmäßig deaktiviert und muss in den Einstellungen der Anwendung ausdrücklich aktiviert werden (Opt-in). Erst nach deiner Aktivierung werden im Fehlerfall technische Diagnosedaten wie Fehlermeldung, Stacktrace sowie Betriebssystem- und Versionsangaben übermittelt, um Fehler zu beheben (Art. 6 Abs. 1 lit. a DSGVO). Auf dieser Website findet kein Crash-Reporting statt.",
       "externalBody": "Diese Seite verlinkt auf externe Dienste wie GitHub-Repositories, GitHub-Discussions und Release-Downloads. Sobald du einem Link folgst, erhält der verlinkte Dienst deine Anfrage und kann deine Daten nach seiner eigenen Datenschutzerklärung verarbeiten.",
       "rightsBody": "Dir stehen nach der DSGVO die Rechte auf Auskunft (Art. 15), Berichtigung (Art. 16), Löschung (Art. 17) und Einschränkung der Verarbeitung (Art. 18), auf Widerspruch (Art. 21) sowie auf Datenübertragbarkeit (Art. 20) zu. Wende dich dafür bitte an den im Impressum genannten Verantwortlichen. Darüber hinaus steht dir ein Beschwerderecht bei einer Datenschutz-Aufsichtsbehörde zu, wenn du der Ansicht bist, dass die Verarbeitung deiner personenbezogenen Daten gegen die DSGVO verstößt (Art. 77 DSGVO).",
-      "changesBody": "Wir passen diese Datenschutzerklärung bei Änderungen der technischen oder rechtlichen Situation an. Die jeweils aktuelle Version ist immer auf dieser Seite abrufbar."
+      "changesBody": "Wir passen diese Datenschutzerklärung bei Änderungen der technischen oder rechtlichen Situation an. Die jeweils aktuelle Version ist immer auf dieser Seite abrufbar.",
+      "analytics": {
+        "purpose": "Um zu verstehen, welche Inhalte gelesen werden und wie schnell die Seiten laden, nutzen wir Cloudflare Web Analytics, einen weiteren Dienst unseres Hosting-Anbieters Cloudflare. Dafür wird ein Analyse-Skript von static.cloudflareinsights.com geladen; dabei wird technisch bedingt deine IP-Adresse an Cloudflare übermittelt. Nach Angaben von Cloudflare verwendet der Dienst weder Cookies noch den lokalen Speicher deines Browsers und erkennt Besucher nicht anhand von IP-Adresse, User-Agent oder anderen Merkmalen wieder (kein Fingerprinting).",
+        "data": "Erfasst werden insbesondere die aufgerufene Seite und der Zeitpunkt, der Referrer, das ungefähre Herkunftsland, Browser, Betriebssystem und Gerätetyp sowie Ladezeiten. Wir erhalten ausschließlich zusammengefasste Statistiken, die keinen Rückschluss auf einzelne Personen zulassen. Die Live-Demo und die Desktop-Anwendung werden nicht gemessen.",
+        "basis": "Rechtsgrundlage ist Art. 6 Abs. 1 lit. f DSGVO; unser berechtigtes Interesse liegt in der Verbesserung und technischen Optimierung der Website. Für die Verarbeitung gelten derselbe Auftragsverarbeitungsvertrag und dieselben Garantien für die Übermittlung in die USA wie beim Hosting.",
+        "optOut": "Du kannst der Reichweitenmessung jederzeit für diesen Browser widersprechen. Deine Entscheidung wird im lokalen Speicher deines Browsers abgelegt (Schlüssel „{{key}}“), und das Analyse-Skript wird danach nicht mehr geladen. Ohne JavaScript findet keine Messung statt.",
+        "statusOn": "Die Reichweitenmessung ist aktiv (ohne Cookies, ohne Wiedererkennung). Ein Widerspruch wirkt ab dem nächsten Seitenaufruf.",
+        "statusOff": "Die Reichweitenmessung ist für diesen Browser deaktiviert.",
+        "statusBlocked": "Dein Browser blockiert den lokalen Speicher. Du kannst per E-Mail an die oben genannte Adresse widersprechen.",
+        "statusNoJs": "Ohne JavaScript findet keine Reichweitenmessung statt.",
+        "object": "Reichweitenmessung widersprechen",
+        "allow": "Reichweitenmessung wieder zulassen"
+      }
     },
     "accessibility": {
       "title": "Erklärung zur Barrierefreiheit",
@@ -266,5 +392,11 @@
       "feedbackBody": "Wenn du auf dieser Website oder in der Desktop-Anwendung auf Barrieren stößt, melde dich gerne unter <1>{{email}}</1>. Wir antworten so schnell wie möglich.",
       "created": "Diese Erklärung zur Barrierefreiheit wurde am {{date}} erstellt und zuletzt überprüft."
     }
+  },
+  "notFound": {
+    "title": "Seite nicht gefunden",
+    "body": "Die gesuchte Seite existiert nicht oder ist umgezogen.",
+    "cta": "Zur Startseite",
+    "download": "Zum Download"
   }
 }

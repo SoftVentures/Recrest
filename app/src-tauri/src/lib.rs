@@ -1042,7 +1042,6 @@ pub fn run() {
                     .expect("tray icon bytes must decode");
 
             let tray_builder = TrayIconBuilder::with_id(commands::tray::TRAY_ID)
-                .icon(tray_image)
                 .tooltip(identity::current_tray_tooltip())
                 .menu(&menu)
                 .on_menu_event(|app, event| match event.id().as_ref() {
@@ -1059,18 +1058,19 @@ pub fn run() {
                 });
 
             // macOS menu-bar convention: a single left-click opens the menu
-            // immediately (like Wi-Fi, Battery, Spotlight). Also flag the
-            // icon as a template so the menu bar auto-tints it to match
-            // light/dark menu-bar appearance.
+            // immediately (like Wi-Fi, Battery, Spotlight). The icon is drawn
+            // as a template so the menu bar auto-tints it to match light/dark
+            // menu-bar appearance.
             #[cfg(target_os = "macos")]
             let tray_builder = tray_builder
-                .show_menu_on_left_click(true)
-                .icon_as_template(true);
+                .icon_templated(tray_image)
+                .show_menu_on_left_click(true);
 
             // Windows + Linux convention: left-click brings the window
             // forward, right-click opens the menu.
             #[cfg(not(target_os = "macos"))]
             let tray_builder = tray_builder
+                .icon(tray_image)
                 .show_menu_on_left_click(false)
                 .on_tray_icon_event(|tray, event| {
                     if let TrayIconEvent::Click {

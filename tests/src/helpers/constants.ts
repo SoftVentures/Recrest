@@ -11,7 +11,6 @@ export const APP_URL = process.env.RECREST_APP_URL ?? "http://localhost:3000";
 export const LANDING_URL = process.env.RECREST_LANDING_URL ?? "http://localhost:4321";
 
 export const REPO_URL = "https://github.com/SoftVentures/Recrest";
-export const RELEASES_LATEST_URL = `${REPO_URL}/releases/latest`;
 
 /** Version pulled from the root package.json at build time on the landing page
  *  (`__APP_VERSION__`). Hard-coding the expected value is what makes the spec a
@@ -25,11 +24,15 @@ export const RELEASES_LATEST_URL = `${REPO_URL}/releases/latest`;
  *  release PR at the one moment nobody wants a red gate. */
 export const EXPECTED_APP_VERSION = "0.13.4"; // x-release-please-version
 
-/** Hash route of the landing page's download view (`useDownloadRoute`). The
- *  hero and nav CTAs both point at it instead of linking a release asset
- *  directly, so the OS/arch choice happens on a page that can explain the
- *  unsigned-build caveat. */
-export const DOWNLOAD_ROUTE_HASH = "#/download";
+/** Path of the landing page's download page (EN). The hero and nav CTAs both
+ *  point at it instead of linking a release asset directly, so the OS/arch
+ *  choice happens on a page that can explain the unsigned-build caveat. */
+export const DOWNLOAD_PATH = "/download/";
+
+/** The old single-page app's hash route for the download view. Still linked
+ *  from release notes and the GitHub Pages redirect stub, so the home page
+ *  forwards it to `DOWNLOAD_PATH`. */
+export const LEGACY_DOWNLOAD_HASH = "#/download";
 
 /** The human-facing release assets, per OS, in the order the download cards
  *  render them. **Deliberately hard-coded rather than imported from
@@ -66,9 +69,10 @@ export const EXPECTED_DOWNLOAD_ASSETS = {
  *  copyable command rather than a download link. */
 export const EXPECTED_AUR_COMMAND = "paru -S recrest-bin";
 
-/** Mirrors `landingpage/src/lib/downloadUrl.ts::buildDownloadUrl`. */
+/** Mirrors `landingpage/src/lib/downloadUrl.ts::buildDownloadUrl`: pinned to
+ *  the release tag, never `/releases/latest`. */
 export function expectedAssetUrl(filename: string): string {
-  return `${RELEASES_LATEST_URL}/download/${filename}`;
+  return `${REPO_URL}/releases/download/v${EXPECTED_APP_VERSION}/${filename}`;
 }
 
 export const LANDING_LOCALE_STORAGE_KEY = "recrest-landing-locale";

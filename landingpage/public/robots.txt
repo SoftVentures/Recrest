@@ -1,0 +1,23 @@
+# Recrest — https://recrest.soft-ventures.com
+# Everything is open to search engines and AI crawlers alike; the live demo is
+# an app shell with sample data, not content, so it stays out of the index.
+User-agent: *
+Allow: /
+Disallow: /demo/
+
+# AI search, assistants and training: explicitly welcome, same rules as above.
+User-agent: GPTBot
+User-agent: OAI-SearchBot
+User-agent: ChatGPT-User
+User-agent: ClaudeBot
+User-agent: Claude-SearchBot
+User-agent: Claude-User
+User-agent: PerplexityBot
+User-agent: Perplexity-User
+User-agent: Google-Extended
+User-agent: Applebot-Extended
+User-agent: CCBot
+Allow: /
+Disallow: /demo/
+
+Sitemap: https://recrest.soft-ventures.com/sitemap.xml

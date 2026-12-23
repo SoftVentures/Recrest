@@ -260,6 +260,8 @@ jobs:
           node-version-file: .nvmrc
           cache: yarn
       - uses: ./.github/actions/install-deps
+      # Fixed imprint values, so this gate does not depend on soft-ventures.com.
+      - uses: ./.github/actions/seed-env
       - run: yarn build:landingpage
 
   # Aggregate required-status-check referenced by Branch Protection.

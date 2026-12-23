@@ -128,14 +128,14 @@ guard will have failed it on purpose while the release was still a draft — see
 re-uploads them under the contract names the landingpage download page links
 (`${TAG}` = `v${version}`):
 
-| Platform      | tauri default                   | Published as                        |
-| ------------- | ------------------------------- | ----------------------------------- |
-| mac arm64     | `Recrest_x.y.z_aarch64.dmg`     | `recrest-${TAG}-mac-arm64.dmg`      |
-| mac x64       | `Recrest_x.y.z_x64.dmg`         | `recrest-${TAG}-mac-x64.dmg`        |
-| windows x64   | `Recrest_x.y.z_x64-setup.exe`   | `recrest-${TAG}-windows-x64.exe`    |
-| windows arm64 | `Recrest_x.y.z_arm64-setup.exe` | `recrest-${TAG}-windows-arm64.exe`  |
-| linux x64     | `Recrest_x.y.z_amd64.deb`       | `recrest-${TAG}-linux-x64.deb`      |
-| linux x64     | `Recrest-x.y.z-1.x86_64.rpm`    | `recrest-${TAG}-linux-x64.rpm`      |
+| Platform      | tauri default                   | Published as                       |
+| ------------- | ------------------------------- | ---------------------------------- |
+| mac arm64     | `Recrest_x.y.z_aarch64.dmg`     | `recrest-${TAG}-mac-arm64.dmg`     |
+| mac x64       | `Recrest_x.y.z_x64.dmg`         | `recrest-${TAG}-mac-x64.dmg`       |
+| windows x64   | `Recrest_x.y.z_x64-setup.exe`   | `recrest-${TAG}-windows-x64.exe`   |
+| windows arm64 | `Recrest_x.y.z_arm64-setup.exe` | `recrest-${TAG}-windows-arm64.exe` |
+| linux x64     | `Recrest_x.y.z_amd64.deb`       | `recrest-${TAG}-linux-x64.deb`     |
+| linux x64     | `Recrest-x.y.z-1.x86_64.rpm`    | `recrest-${TAG}-linux-x64.rpm`     |
 
 The Windows download is the **NSIS `.exe`**. The `.msi` is built too, but only
 as an updater payload.
@@ -252,23 +252,36 @@ The updater is **already active** with a published pubkey
 
 ## Landingpage deploy
 
-Independent pipeline:
+Cloudflare's **Workers Builds** Git integration builds and deploys the site
+(Worker `recrest`, https://recrest.soft-ventures.com). There is no GitHub
+Actions deploy job.
 
-- Triggered by any push to `main` touching `landingpage/**`, `app/**`,
-  `shared/**` or `package.json` (the live demo embeds the real app, so it must
-  not go stale).
-- Guarded by `scripts/check-download-links.mjs` before the build: the download
-  buttons are baked with the `package.json` version but resolve through
-  `/releases/latest`, so a deploy made between the version bump and the manual
-  publish would ship seven 404s. The guard fails the job instead, leaving the
-  previously deployed page — which still links the release that IS latest — in
-  place. Run it locally with `yarn guard:downloads`, or against a draft with
-  `node scripts/check-download-links.mjs --release=vX.Y.Z`.
-- Builds `landingpage/` with Vite.
-- Publishes to GitHub Pages via
-  `actions/upload-pages-artifact@v3` + `actions/deploy-pages@v4`.
-- Env vars for the Impressum / Privacy page come from **Environment
-  secrets** on the `github-pages` environment, not repo-level secrets.
+- Every push builds; only `main` deploys (`npx wrangler deploy`). Other branches
+  get `npx wrangler versions upload`, which is never served.
+- Build command `yarn build:cloudflare`:
+  1. `scripts/check-download-links.mjs --production-only`: on `main`, checks
+     that the release of the `package.json` version is published and carries
+     every linked asset. The download buttons link
+     `releases/download/v<version>/…`, so a deploy made between the version
+     bump and the manual publish would link a draft that visitors cannot
+     download. The guard fails the build instead, and the previously
+     deployed page stays live.
+  2. `yarn build:landingpage` (Astro), then `yarn build:demo` (the live demo).
+- **After publishing a release, retry the latest `main` build once** in the
+  Cloudflare dashboard (Workers & Pages → recrest → Deployments). Nothing is
+  pushed when a release is published, so Cloudflare would not rebuild on its
+  own, and the build of the version-bump commit was rejected by the guard.
+- One optional build variable: `CLOUDFLARE_WEB_ANALYTICS_TOKEN`, the site token
+  from Cloudflare → Web Analytics. It turns on the cookieless analytics and the
+  matching privacy-policy section (with the opt-out); without it the site ships
+  neither. Node and yarn versions come from `.nvmrc` and
+  `packageManager`, and the Impressum data from
+  https://soft-ventures.com/legal/v1.json, which the company site generates. If
+  that file is unreachable or incomplete, the build fails and the deployed page
+  stays live. After changing the data there, retry the latest `main` build here.
+  `LEGAL_DATA_URL` (see `.env.example`) points the build at another file.
+- `.github/workflows/redirect-github-pages.yml` replaces the old GitHub Pages
+  site with a redirect stub to the new domain, once the new domain answers.
 
 ## Rolling back
 

@@ -58,7 +58,11 @@ function readBridgeMessages(page: Page, globalName: string): Promise<BridgeMessa
 }
 
 async function demoSrcParams(page: Page): Promise<URLSearchParams> {
-  const src = await page.locator("iframe.demo-live-frame").getAttribute("src");
+  // The src is set right after hydration (with the theme the head script
+  // resolved), not prerendered — wait for it.
+  const iframe = page.locator("iframe.demo-live-frame");
+  await expect(iframe).toHaveAttribute("src", /\S/);
+  const src = await iframe.getAttribute("src");
   expect(src, "demo iframe has a src").toBeTruthy();
   return new URL(src!, page.url()).searchParams;
 }
@@ -85,6 +89,7 @@ test.describe("landing / hero demo", () => {
       .toBeCloseTo(containerWidth / DEMO_VIEWPORT.width, 2);
 
     // The titlebar's "open externally" link must point at the same build.
+    await expect(iframe).toHaveAttribute("src", /\S/);
     const openHref = await frame.locator(".demo-titlebar-open").getAttribute("href");
     expect(openHref).toBe(await iframe.getAttribute("src"));
   });
@@ -133,6 +138,7 @@ test.describe("landing / hero demo", () => {
     await captureBridgeMessages(page, BRIDGE_MESSAGES_GLOBAL);
     await page.goto("/");
     const iframe = page.locator("iframe.demo-live-frame");
+    await expect(iframe).toHaveAttribute("src", /\S/);
     const srcBefore = await iframe.getAttribute("src");
 
     await page.getByRole("button", { name: /toggle theme|design umschalten/i }).click();
@@ -151,25 +157,17 @@ test.describe("landing / hero demo", () => {
     await expect(iframe).toHaveAttribute("src", srcBefore!);
   });
 
-  test("switching the language posts a set-locale message", async ({ page }) => {
-    await captureBridgeMessages(page, BRIDGE_MESSAGES_GLOBAL);
+  test("switching the language loads the demo in the new locale", async ({ page }) => {
     await page.goto("/");
-    const iframe = page.locator("iframe.demo-live-frame");
-    const srcBefore = await iframe.getAttribute("src");
-
     await page.locator(".lang-trigger").click();
     await page.getByRole("option", { name: /Deutsch/ }).click();
 
+    // The language is part of the page URL, so the German page boots its own
+    // demo with `lng=de` instead of steering the English one via postMessage.
+    await expect(page).toHaveURL(/\/de\/$/);
     await expect
-      .poll(async () => {
-        const messages = await readBridgeMessages(page, BRIDGE_MESSAGES_GLOBAL);
-        return messages.filter(
-          (m) => m.type === DemoBridgeMessageType.SET_LOCALE && m.value === "de",
-        ).length;
-      })
-      .toBeGreaterThan(0);
-
-    await expect(iframe).toHaveAttribute("src", srcBefore!);
+      .poll(async () => (await demoSrcParams(page)).get(DemoQueryParam.LOCALE))
+      .toBe("de");
   });
 
   test("hovering the demo frame does not cause a height-jump", async ({ page }) => {

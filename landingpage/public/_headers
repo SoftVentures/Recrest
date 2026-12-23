@@ -1,0 +1,30 @@
+# Response headers for Cloudflare Workers static assets (wrangler.jsonc).
+# https://developers.cloudflare.com/workers/static-assets/headers/
+# The build appends the Content-Security-Policy, because it needs the hashes of
+# the inline scripts (integrations/postbuild.mjs).
+# X-Frame-Options SAMEORIGIN: the live demo is only ever framed by the
+# landingpage itself (same origin).
+
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  Strict-Transport-Security: max-age=31536000
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=()
+  Cross-Origin-Opener-Policy: same-origin
+  X-Frame-Options: SAMEORIGIN
+
+# Content-hashed build output — safe to cache forever.
+/_astro/*
+  Cache-Control: public, max-age=31536000, immutable
+/demo/assets/*
+  Cache-Control: public, max-age=31536000, immutable
+
+# Images without a hash in the name: cache for a day, then refresh in the background.
+/assets/*
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+/og/*
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+/favicon*
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+/apple-touch-icon.png
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800

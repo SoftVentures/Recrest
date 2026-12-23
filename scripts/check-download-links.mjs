@@ -4,26 +4,29 @@
  * is not published (yet).
  *
  * `landingpage/src/lib/downloadUrl.ts` builds
- * `<repo>/releases/latest/download/recrest-v<version>-<platform>.<ext>`, where
- * `<version>` is the root package.json version frozen in at BUILD time by the
- * `__APP_VERSION__` define (`landingpage/vite.config.ts`). `/releases/latest/`
- * however resolves at CLICK time, against whatever release is published then —
- * drafts and prereleases excluded. The two agree only while the newest
- * published release is exactly `v<package.json version>`.
+ * `<repo>/releases/download/v<version>/recrest-v<version>-<platform>.<ext>`,
+ * where `<version>` is the root package.json version frozen in at BUILD time by
+ * the `__APP_VERSION__` define (`landingpage/astro.config.mjs`). The URL is
+ * pinned to that tag on purpose: the earlier `/releases/latest/download/…`
+ * shape resolved at CLICK time, so every page still built for the previous
+ * version (the live deploy until it rebuilt, any cached HTML) 404'd the moment
+ * a newer release was published. A tag-pinned URL stays valid for as long as
+ * the release exists.
  *
- * release-please bumps that version in a commit of its own; the tag push then
- * produces a DRAFT release which a human publishes by hand. That bump commit
- * also matches `deploy-landingpage.yml`'s `package.json` / `app/**` triggers, so
- * the site is rebuilt inside that window — with all seven download buttons
- * pointing at a release nobody can see yet. Every one of them 404s, and nothing
- * says so: `tests/src/e2e/landing/05-download-button.spec.ts` compares the
+ * What can still go wrong is the other end of the window. release-please bumps
+ * the version in a commit of its own; the tag push then produces a DRAFT release
+ * which a human publishes by hand, and a draft's assets are not downloadable
+ * for visitors. That bump commit lands on `main`, which Cloudflare builds and
+ * deploys on every push, so the site is rebuilt inside that window
+ * with every download button pointing at a release nobody can see yet. Nothing
+ * else says so: `tests/src/e2e/landing/05-download-button.spec.ts` compares the
  * rendered href against `EXPECTED_DOWNLOAD_ASSETS`, which is spelled from the
  * same version, so the spec stays green while the buttons are dead.
  *
  * This script is the half of that assertion the browser can never make: it asks
  * GitHub whether the files exist. It runs in CI only — a runtime lookup from the
  * visitor's browser would send every visitor's IP to GitHub, which is exactly
- * what `landingpage/index.html` promises does not happen.
+ * what the landing page's privacy section promises does not happen.
  *
  * It checks three things:
  *   1. the two hard-coded asset catalogues agree — the one the page renders
@@ -31,23 +34,23 @@
  *      (`tests/src/helpers/constants.ts`). The latter is duplicated on purpose;
  *      this is what keeps the duplication honest without importing one into the
  *      other.
- *   2. `/releases/latest` resolves to `v<version>` — the check the whole URL
- *      shape rests on.
+ *   2. a PUBLISHED release tagged `v<version>` exists — not a draft.
  *   3. every filename the page links exists as an asset of that release.
  *
- * Wired into `deploy-landingpage.yml` ahead of the build, so a page that would
- * ship dead buttons is never uploaded and the previously deployed one — which
- * still points at the still-current release — stays live. Deliberately NOT part
- * of `ci.yml`: on a release PR the version is bumped before the release exists,
- * and a required gate that goes red on every release PR is the exact failure
- * mode the comment on `EXPECTED_APP_VERSION` argues against.
+ * Runs first in `yarn build:cloudflare`, the build command of the Cloudflare
+ * Workers Builds integration, so a page that would ship dead buttons is never
+ * deployed and the previously deployed one — whose tag-pinned links still
+ * work — stays live. Deliberately NOT part of `ci.yml`:
+ * on a release PR the version is bumped before the release exists, and a
+ * required gate that goes red on every release PR is the exact failure mode the
+ * comment on `EXPECTED_APP_VERSION` argues against.
  *
  * Usage:
- *   node scripts/check-download-links.mjs                 check the published latest release
- *   node scripts/check-download-links.mjs --release=v1.2.3  check that release instead (e.g. a
- *                                                         draft, before publishing it)
+ *   node scripts/check-download-links.mjs                 check the release of the package.json version
  *   node scripts/check-download-links.mjs --version=1.2.3   pretend the page was built at this
  *                                                         version (failure-case drill)
+ *   node scripts/check-download-links.mjs --production-only  skip on Workers Builds preview
+ *                                                         builds (any branch but main)
  */
 import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
@@ -79,9 +82,22 @@ function fail(message, hint) {
   process.exit(1);
 }
 
+// Workers Builds also builds every pull-request branch (as a preview version
+// that is never deployed). Those must not fail on this guard: a release-please
+// PR bumps the version before its release exists, which is exactly what the
+// guard rejects. Only `main` deploys, so only `main` is checked. Outside
+// Workers Builds (`WORKERS_CI_BRANCH` unset, e.g. locally) it always runs.
+const PRODUCTION_BRANCH = "main";
+const ciBranch = process.env.WORKERS_CI_BRANCH;
+if (process.argv.includes("--production-only") && ciBranch && ciBranch !== PRODUCTION_BRANCH) {
+  console.log(
+    `${TAG} skipped — preview build of branch "${ciBranch}", only ${PRODUCTION_BRANCH} deploys.`,
+  );
+  process.exit(0);
+}
+
 const rootVersion = JSON.parse(readFileSync(path.join(ROOT, "package.json"), "utf8")).version;
 const version = arg("version") ?? rootVersion;
-const releaseRef = arg("release");
 
 // Only the downloadable channels are release assets. A package-manager channel
 // (the AUR command) is a string the page renders, with nothing on the release to
@@ -111,15 +127,15 @@ for (const os of PLATFORMS) {
 
 const expected = PLATFORMS.flatMap((os) => fileNames(os, version));
 
-// The `/releases/latest` assertion below is only meaningful for URLs that
-// actually carry that path. If the shape ever changes, this guard must change
-// with it rather than keep asserting something unrelated.
-const sampleUrl = buildDownloadUrl(REPO_URL, expected[0]);
-if (!sampleUrl.startsWith(`${REPO_URL}/releases/latest/download/`)) {
+// The checks below assume the page links the release tagged `v<version>`. If
+// the URL shape ever changes, this guard must change with it rather than keep
+// asserting something unrelated.
+const tag = `v${version}`;
+const sampleUrl = buildDownloadUrl(REPO_URL, version, expected[0]);
+if (sampleUrl !== `${REPO_URL}/releases/download/${tag}/${expected[0]}`) {
   fail(
-    `buildDownloadUrl no longer produces a /releases/latest/download/ URL (got ${sampleUrl}).`,
-    "This guard verifies that `latest` resolves to the built version; a different URL shape needs a\n" +
-      "different check.",
+    `buildDownloadUrl no longer produces a tag-pinned /releases/download/${tag}/ URL (got ${sampleUrl}).`,
+    "This guard verifies the release of that tag; a different URL shape needs a different check.",
   );
 }
 
@@ -153,33 +169,29 @@ async function api(pathname) {
   return { status: res.status, body: await res.json() };
 }
 
-const target = releaseRef
-  ? `/repos/${slug}/releases/tags/${releaseRef}`
-  : `/repos/${slug}/releases/latest`;
+// 2 — the tag must belong to a published release. `releases/tags/{tag}` only
+// ever returns published releases; a draft does not answer it at all.
+const target = `/repos/${slug}/releases/tags/${tag}`;
 const { status, body: release } = await api(target);
 
 if (status === 404) {
+  // Tell the release-please window apart from a version that has no release.
+  const { body: recent } = await api(`/repos/${slug}/releases?per_page=30`);
+  const draft = Array.isArray(recent) && recent.find((r) => r.tag_name === tag && r.draft);
   fail(
-    releaseRef
-      ? `${slug} has no release tagged ${releaseRef}.`
-      : `${slug} has no published release at all — every download button would 404.`,
+    draft
+      ? `${slug} has a DRAFT release ${tag} — its assets are not downloadable for visitors, so all ` +
+          `${expected.length} download buttons would 404.`
+      : `${slug} has no published release tagged ${tag} — all ${expected.length} download buttons would 404.`,
+    "This is the release-please window: the version was bumped, but the release for it has not been\n" +
+      "published yet. Publish the draft, then retry the latest main build of the `recrest` Worker in\n" +
+      "Cloudflare (Workers & Pages → recrest → Deployments / Builds).\n" +
+      "Until then the currently deployed page keeps linking the previous release, which is why this\n" +
+      "build must not replace it.",
   );
 }
 if (!release) {
   fail(`GitHub returned HTTP ${status} for ${target} — cannot verify the download links.`);
-}
-
-// 2 — `latest` must be the version this page was built from. Skipped when an
-// explicit release was named: then the caller already decided what to check.
-if (!releaseRef && release.tag_name !== `v${version}`) {
-  fail(
-    `the page would link recrest-v${version}-… but the latest published release of ${slug} is ` +
-      `${release.tag_name}. All ${expected.length} download buttons would 404.`,
-    "This is the release-please window: the version was bumped, but the draft release for it has not\n" +
-      "been published yet. Publish the draft, then re-run this workflow (Actions → Deploy landingpage →\n" +
-      "Run workflow). Until then the currently deployed page keeps linking the release that IS latest,\n" +
-      "which is why this build must not replace it.",
-  );
 }
 
 // 3 — and the files themselves have to be there. `windows-arm64` is optional
@@ -199,5 +211,5 @@ if (missing.length > 0) {
 
 for (const name of expected) console.log(`${TAG} ✓ ${name}`);
 console.log(
-  `${TAG} OK — ${release.tag_name}${releaseRef ? "" : " (latest)"} carries all ${expected.length} download-page assets.`,
+  `${TAG} OK — ${release.tag_name} is published and carries all ${expected.length} download-page assets.`,
 );

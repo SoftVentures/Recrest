@@ -13,7 +13,7 @@ From the repo root via `yarn workspace @recrest/app <script>`:
 - `dev` — Vite only. Tauri IPC no-ops via `isTauri()`. Use this for pure UI work. Port follows `TAURI_ENV_PLATFORM`: **3000** outside Tauri (matches the root `yarn dev:web` flow and Playwright's base URL), **1420** when invoked via `tauri:dev`. `strictPort: true` on both — no silent fallback.
 - `tauri:dev` — full desktop shell on port **1420**. Requires Rust toolchain.
 - `build` — `tsc -b && vite build` (production bundle).
-- `build:demo` — public live-demo build for the landingpage (`--mode demo --base /Recrest/demo/ --outDir ../landingpage/dist/demo`). Keeps the dev stub/seed in the bundle; see "Demo build" below.
+- `build:demo` — public live-demo build for the landingpage (`--mode demo --base /demo/ --outDir ../landingpage/dist/demo`). Keeps the dev stub/seed in the bundle; see "Demo build" below.
 - `tauri:build` — wraps the desktop installer. **Will fail until `src-tauri/icons/` contains PNGs** — that's a known scope gap.
 - `test` — vitest (jsdom).
 - `test:ts` — `tsc -b` across both sub-projects (the fast feedback loop).
@@ -72,7 +72,7 @@ src-tauri/icons-dev/             (dev — dark/light variants get an orange </> 
                                       (no tray/ — see below)
 ```
 
-**Why subfolders:** macOS and Windows want **padded** artwork (Apple icon grid: 824 tile inside 1024 canvas with 100px transparent margin, rx ≈ 185; Microsoft recommends ~10% margin for the same optical reason). Linux is full-bleed. Tray icons are monochrome on transparent — macOS treats them as **template images** that the menu bar auto-tints (set via `TrayIconBuilder::icon_as_template(true)` on macOS only); Windows ships two variants (`tray-light.png` for light tray, `tray-dark.png` for dark) and `apply_windows_theme_icon` swaps them on `WindowEvent::ThemeChanged`.
+**Why subfolders:** macOS and Windows want **padded** artwork (Apple icon grid: 824 tile inside 1024 canvas with 100px transparent margin, rx ≈ 185; Microsoft recommends ~10% margin for the same optical reason). Linux is full-bleed. Tray icons are monochrome on transparent — macOS treats them as **template images** that the menu bar auto-tints (set via `TrayIconBuilder::icon_templated(image)` on macOS only); Windows ships two variants (`tray-light.png` for light tray, `tray-dark.png` for dark) and `apply_windows_theme_icon` swaps them on `WindowEvent::ThemeChanged`.
 
 **Source SVGs** (`app/src/assets/logos/`):
 
@@ -92,7 +92,7 @@ All three call the same script with `--prod` / `--dev` filters; the only-flagged
 
 **Tray click behavior** — platform-conditional in `TrayIconBuilder`:
 
-- macOS: `.show_menu_on_left_click(true)` + `.icon_as_template(true)` — single left-click opens the menu (like Wi-Fi, Battery, Spotlight). No `on_tray_icon_event` handler.
+- macOS: `.show_menu_on_left_click(true)` + `.icon_templated(image)` — single left-click opens the menu (like Wi-Fi, Battery, Spotlight). No `on_tray_icon_event` handler.
 - Windows + Linux: `.show_menu_on_left_click(false)` + `on_tray_icon_event` left-click → `show_main_window`. Right-click opens the menu.
 
 **System dark-mode detection at boot** — Tauri's WKWebView has a documented quirk on macOS where `window.matchMedia("(prefers-color-scheme: dark)")` returns `false` on cold start even when the system is dark, because the webview's effective appearance lags the system. To unstick the UI, `ThemeWrapper` calls the `get_system_dark_mode` Tauri command on mount (macOS reads `NSApp.effectiveAppearance` on the main thread; Windows reads the registry; Linux returns `None` since GTK matchMedia is reliable) and dispatches `syncSystemTheme` if the OS truth disagrees with matchMedia. The first paint frame may still flash because the `index.html` anti-flash script still consults the lying matchMedia; eliminating that frame would require `WebviewWindowBuilder::initialization_script`, which means moving window creation out of `tauri.conf.json`.

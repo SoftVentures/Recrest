@@ -1,5 +1,5 @@
 import { expect, test } from "../../fixtures/landing.fixture.js";
-import { DOWNLOAD_ROUTE_HASH, EXPECTED_APP_VERSION, REPO_URL } from "../../helpers/constants.js";
+import { DOWNLOAD_PATH, EXPECTED_APP_VERSION, REPO_URL } from "../../helpers/constants.js";
 import { LANDING_COPY } from "../../helpers/selectors.js";
 
 test.describe("landing / hero", () => {
@@ -23,7 +23,7 @@ test.describe("landing / hero", () => {
     const downloadCta = page.locator(".hero-cta a.btn.btn-primary").first();
     await expect(downloadCta).toBeVisible();
     await expect(downloadCta).toHaveText(LANDING_COPY.en.hero.downloadFallback);
-    await expect(downloadCta).toHaveAttribute("href", DOWNLOAD_ROUTE_HASH);
+    await expect(downloadCta).toHaveAttribute("href", DOWNLOAD_PATH);
 
     // Star on GitHub CTA points at the repo root.
     const starCta = page.getByRole("link", { name: /Star on GitHub/i });

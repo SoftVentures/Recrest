@@ -6,6 +6,8 @@ import {
   type LigatureMode,
 } from "@recrest/shared";
 
+import type { TFunction } from "i18next";
+
 import { I18nNamespace } from "@/lib/constants/i18n.constants";
 import { THEMES, type ThemeId } from "@/lib/constants/theme.constants";
 
@@ -127,10 +129,7 @@ export function fontSizeLabel(id: FontSizeId): string {
  *  `theme.themes.*` keys live in the `settings` namespace, so callers using
  *  the default-namespaced `t` from `useTranslation()` must pass the second
  *  arg shape — that's the type we accept here. */
-export function themeChoiceLabel(
-  choice: ThemeChoice,
-  t?: (key: string, opts?: { ns?: string }) => string,
-): string {
+export function themeChoiceLabel(choice: ThemeChoice, t?: TFunction): string {
   if (t) {
     return t(`theme.themes.${choice}`, { ns: I18nNamespace.SETTINGS });
   }

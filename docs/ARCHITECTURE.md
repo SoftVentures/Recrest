@@ -15,7 +15,7 @@ recrest/
 │   ├── src/             React/TS code (Vite)
 │   └── src-tauri/       Rust backend (cargo)
 ├── shared/              @recrest/shared      constants, types, pure utils
-├── landingpage/         @recrest/landingpage marketing site (Vite → GitHub Pages)
+├── landingpage/         @recrest/landingpage marketing site (Astro → Cloudflare)
 └── tests/               @recrest/tests       Playwright E2E
 ```
 
@@ -220,8 +220,8 @@ tag v*  ─▶  .github/workflows/release-tauri.yml
 main push   ─▶  .github/workflows/release-please.yml
                 (Conventional Commits ➜ Release PR ➜ tag on merge)
 
-main push   ─▶  .github/workflows/deploy-landingpage.yml
-                (yarn build ➜ GitHub Pages)
+main push   ─▶  Cloudflare Workers Builds (Worker `recrest`)
+                (yarn build:cloudflare ➜ wrangler deploy ➜ recrest.soft-ventures.com)
 
 any push/PR ─▶  .github/workflows/ci.yml
                 (typecheck, lint, unit, e2e)

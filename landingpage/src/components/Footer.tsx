@@ -1,10 +1,21 @@
-import { useTranslation } from "react-i18next";
+import type { ReactNode } from "react";
 
-import { LanguageSwitcher } from "./LanguageSwitcher";
+import { Trans, useTranslation } from "react-i18next";
+
+import { useLocale } from "../i18n/react";
+import { pagePath, sectionPath } from "../lib/routes";
+import { ORGANIZATION } from "../lib/site";
 import { BrandMark, GithubIcon, RssIcon } from "./icons";
 
-export function Footer() {
+type Props = {
+  /** The language-switcher island, passed in by Astro as a named slot. */
+  languageSwitcher?: ReactNode;
+};
+
+export function Footer({ languageSwitcher }: Props) {
   const { t } = useTranslation();
+  const locale = useLocale();
+  // Build time — the site is redeployed with every app change and release.
   const year = new Date().getFullYear();
 
   return (
@@ -12,21 +23,29 @@ export function Footer() {
       <div className="wrap footer-inner">
         <div className="footer-row">
           <div className="footer-brand">
-            <a href="#" className="brand">
+            <a href={pagePath("home", locale)} className="brand">
               <span className="brand-mark">
                 <BrandMark />
               </span>
               Recrest
             </a>
             <p>{t("footer.tagline")}</p>
+            <p className="footer-made-by">
+              <Trans
+                i18nKey="footer.madeBy"
+                values={{ company: ORGANIZATION.name }}
+                components={{ 1: <a href={ORGANIZATION.url} rel="noopener" /> }}
+              />
+            </p>
           </div>
 
           <div className="footer-cols">
             <div className="footer-col">
               <h4>{t("footer.columns.product")}</h4>
-              <a href="#privacy">{t("footer.links.overview")}</a>
-              <a href="#privacy">{t("footer.links.privacy")}</a>
-              <a href="#/download">{t("footer.links.download")}</a>
+              <a href={sectionPath("features", locale)}>{t("footer.links.overview")}</a>
+              <a href={sectionPath("privacy", locale)}>{t("footer.links.privacy")}</a>
+              <a href={sectionPath("faq", locale)}>{t("footer.links.faq")}</a>
+              <a href={pagePath("download", locale)}>{t("footer.links.download")}</a>
             </div>
             <div className="footer-col">
               <h4>{t("footer.columns.project")}</h4>
@@ -49,9 +68,9 @@ export function Footer() {
             </div>
             <div className="footer-col">
               <h4>{t("footer.columns.legal")}</h4>
-              <a href="#/legal/imprint">{t("legal.nav.imprint")}</a>
-              <a href="#/legal/privacy-policy">{t("legal.nav.privacyPolicy")}</a>
-              <a href="#/legal/accessibility">{t("legal.nav.accessibility")}</a>
+              <a href={pagePath("imprint", locale)}>{t("legal.nav.imprint")}</a>
+              <a href={pagePath("privacy-policy", locale)}>{t("legal.nav.privacyPolicy")}</a>
+              <a href={pagePath("accessibility", locale)}>{t("legal.nav.accessibility")}</a>
               <a
                 href={`${__REPO_URL__}/blob/main/LICENSE`}
                 target="_blank"
@@ -73,7 +92,7 @@ export function Footer() {
         <div className="footer-bottom">
           <span>{t("footer.copyright", { year, version: __APP_VERSION__ })}</span>
           <div className="footer-bottom-right">
-            <LanguageSwitcher />
+            {languageSwitcher}
             <div className="footer-social">
               <a
                 href={__REPO_URL__}

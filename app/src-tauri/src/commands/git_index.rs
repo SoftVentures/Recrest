@@ -184,7 +184,10 @@ pub fn discard_paths_blocking(
         let mut builder = git2::build::CheckoutBuilder::new();
         builder.force();
         for cp in &checkout_paths {
-            builder.path(cp);
+            // git2 0.22 rejects a path with a NUL byte instead of panicking.
+            builder
+                .path(cp)
+                .map_err(|e| CommandError::bad_request(format!("discard checkout: {e}")))?;
         }
         repo.checkout_head(Some(&mut builder))
             .map_err(|e| CommandError::bad_request(format!("discard checkout: {e}")))?;
@@ -568,9 +571,9 @@ mod tests {
             let guard = CONFIG_SEARCH_LOCK.lock().unwrap_or_else(|e| e.into_inner());
             let empty = tempfile::TempDir::new().expect("tempdir");
             let empty_path = empty.path().to_string_lossy().replace('\\', "/");
-            // Windows resolves config from all four levels; redirect each one.
+            // Redirect every file-backed level libgit2 searches. (libgit2 2.0
+            // dropped the Windows-only ProgramData level.)
             let levels = [
-                git2::ConfigLevel::ProgramData,
                 git2::ConfigLevel::System,
                 git2::ConfigLevel::XDG,
                 git2::ConfigLevel::Global,

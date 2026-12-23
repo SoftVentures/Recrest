@@ -170,6 +170,18 @@
   color: var(--amber);
   font-weight: 700;
 }
+.legal-optout {
+  display: grid;
+  justify-items: start;
+  gap: 12px;
+  padding: 16px 18px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+}
+.legal-optout p {
+  margin: 0;
+}
 .legal-updated {
   margin: 28px 0 0;
   padding-top: 20px;
@@ -1441,6 +1453,42 @@ section.tight {
   background: rgba(255, 255, 255, 0.05);
 }
 
+/* Bottom edge, so it never collides with the overlay's call to action. */
+.demo-live-loading {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-size: 12px;
+  color: var(--ink-3);
+  pointer-events: none;
+}
+
+.demo-live-spinner {
+  width: 14px;
+  height: 14px;
+  border: 2px solid var(--border-strong);
+  border-top-color: var(--accent);
+  border-radius: 50%;
+  animation: demo-live-spin 0.8s linear infinite;
+}
+
+@keyframes demo-live-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .demo-live-spinner {
+    animation: none;
+  }
+}
+
 .demo-live-play {
   display: grid;
   place-items: center;
@@ -1772,7 +1820,7 @@ footer {
   display: none;
 }
 
-/* ─── Mobile nav toggle + drawer (driven by device-type-detection) ─── */
+/* ─── Mobile nav toggle + drawer (breakpoint in sections.scss) ─── */
 .nav-toggle {
   width: 36px;
   height: 36px;
@@ -1978,8 +2026,10 @@ footer {
   transform-box: fill-box;
 }
 
-/* Scroll-triggered reveal */
-.reveal {
+/* Scroll-triggered reveal. Gated on the `js` class the head script sets, so
+   without JavaScript (most crawlers, reader modes) the content is simply
+   visible instead of stuck at opacity 0. */
+.js .reveal {
   opacity: 0;
   transform: translateY(18px);
   transition:
@@ -1987,7 +2037,7 @@ footer {
     transform 0.8s cubic-bezier(0.2, 0.7, 0.2, 1);
   will-change: opacity, transform;
 }
-.reveal.is-visible {
+.js .reveal.is-visible {
   opacity: 1;
   transform: none;
 }
@@ -2018,7 +2068,7 @@ footer {
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
-  .reveal {
+  .js .reveal {
     opacity: 1;
     transform: none;
   }

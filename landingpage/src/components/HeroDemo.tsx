@@ -2,12 +2,13 @@ import { useEffect, useRef, useState } from "react";
 
 import { useTranslation } from "react-i18next";
 
-import { DEMO_VIEWPORT, DemoBridgeMessageType } from "@recrest/shared";
+import { DEMO_PATH_SEGMENT, DEMO_VIEWPORT, DemoBridgeMessageType } from "@recrest/shared";
 
 import { useDemoScale } from "../hooks/useDemoScale";
-import { useDocumentTheme } from "../hooks/useDocumentTheme";
+import { readDocumentTheme, useDocumentTheme } from "../hooks/useDocumentTheme";
 import { type Os, useOsDetect } from "../hooks/useOsDetect";
 import { useParallax } from "../hooks/useParallax";
+import { useLocale } from "../i18n/react";
 import { buildDemoUrl, toDemoLocale } from "../lib/demoUrl";
 import { BrandMark, ExternalLinkIcon } from "./icons";
 
@@ -68,7 +69,8 @@ function chromeForOs(os: Os): "mac" | "win" | "linux" {
 
 /* ─── Main component ─────────────────────────────────── */
 export function HeroDemo() {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
+  const locale = useLocale();
 
   const frameRef = useRef<HTMLDivElement>(null);
   useParallax(frameRef);
@@ -80,17 +82,23 @@ export function HeroDemo() {
   const iframeRef = useRef<HTMLIFrameElement>(null);
   const scale = useDemoScale(liveRef, DEMO_VIEWPORT.width);
   const [interactive, setInteractive] = useState(false);
+  const [loaded, setLoaded] = useState(false);
 
-  // The iframe src is fixed at mount (initial theme/locale via query params);
-  // later toggles arrive via postMessage so the demo never reloads.
-  const [demoSrc] = useState(() =>
-    buildDemoUrl({
-      base: import.meta.env.BASE_URL,
-      dev: import.meta.env.DEV,
-      theme,
-      locale: toDemoLocale(i18n.resolvedLanguage ?? i18n.language),
-    }),
-  );
+  // The iframe src is fixed once, right after hydration, with the theme the
+  // head script already resolved (the server cannot know it — prerendering a
+  // src would boot a dark visitor's demo light). Later toggles arrive via
+  // postMessage so the demo never reloads; the locale is part of the page URL.
+  const [demoSrc, setDemoSrc] = useState<string | null>(null);
+  useEffect(() => {
+    setDemoSrc(
+      buildDemoUrl({
+        base: import.meta.env.BASE_URL,
+        dev: import.meta.env.DEV,
+        theme: readDocumentTheme(),
+        locale: toDemoLocale(locale),
+      }),
+    );
+  }, [locale]);
 
   useEffect(() => {
     iframeRef.current?.contentWindow?.postMessage(
@@ -98,14 +106,6 @@ export function HeroDemo() {
       "*",
     );
   }, [theme]);
-
-  useEffect(() => {
-    const locale = toDemoLocale(i18n.resolvedLanguage ?? i18n.language);
-    iframeRef.current?.contentWindow?.postMessage(
-      { type: DemoBridgeMessageType.SET_LOCALE, value: locale },
-      "*",
-    );
-  }, [i18n.resolvedLanguage, i18n.language]);
 
   return (
     <div className="hero-screenshot">
@@ -122,7 +122,7 @@ export function HeroDemo() {
           </div>
           <a
             className="demo-titlebar-open"
-            href={demoSrc}
+            href={demoSrc ?? `${import.meta.env.BASE_URL}${DEMO_PATH_SEGMENT}`}
             target="_blank"
             rel="noreferrer noopener"
           >
@@ -138,19 +138,29 @@ export function HeroDemo() {
           <iframe
             ref={iframeRef}
             className="demo-live-frame"
-            src={demoSrc}
+            src={demoSrc ?? undefined}
             title={t("hero.demo.title")}
             width={DEMO_VIEWPORT.width}
             height={DEMO_VIEWPORT.height}
+            loading="lazy"
+            onLoad={() => demoSrc && setLoaded(true)}
             style={{ transform: `scale(${scale})` }}
           />
+          {!loaded && (
+            <div className="demo-live-loading" role="status">
+              <span className="demo-live-spinner" aria-hidden="true" />
+              {t("hero.demo.loading")}
+            </div>
+          )}
           {!interactive && (
             <button
               type="button"
               className="demo-live-overlay"
               onClick={() => setInteractive(true)}
             >
-              <span className="demo-live-play">▶</span>
+              <span className="demo-live-play" aria-hidden="true">
+                ▶
+              </span>
               <span className="demo-live-cta">{t("hero.demo.cta")}</span>
               <span className="demo-live-hint">{t("hero.demo.hint")}</span>
             </button>

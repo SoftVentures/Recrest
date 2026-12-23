@@ -1,0 +1,9 @@
+---
+import NotFound from "../layouts/NotFound.astro";
+
+// Cloudflare answers an unknown path with the nearest 404.html up the tree
+// (`not_found_handling: "404-page"` in wrangler.jsonc): this one, or
+// `de/404.html` for everything below `/de/`.
+---
+
+<NotFound locale="en" />

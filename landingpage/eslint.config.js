@@ -58,6 +58,13 @@ export default tseslint.config(
     },
   },
   {
-    ignores: ["dist/", "node_modules/"],
+    // Node-side config files (astro.config.mjs, vitest.config.ts).
+    files: ["*.config.{js,mjs,ts}"],
+    languageOptions: {
+      globals: { URL: "readonly", process: "readonly" },
+    },
+  },
+  {
+    ignores: ["dist/", "node_modules/", ".astro/"],
   },
 );

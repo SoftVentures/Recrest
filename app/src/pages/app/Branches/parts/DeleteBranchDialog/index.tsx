@@ -1,5 +1,7 @@
 import { type BranchInfo, TauriCommand } from "@recrest/shared";
 
+import type { TFunction } from "i18next";
+
 import ConfirmationModal from "@/components/molecules/modals/ConfirmationModal";
 
 export interface DeleteBranchDialogProps {
@@ -8,7 +10,7 @@ export interface DeleteBranchDialogProps {
   branch: BranchInfo;
   onClose: () => void;
   run: (key: string, cmd: string, args: Record<string, unknown>, okMsg: string) => Promise<void>;
-  t: (key: string, opts?: Record<string, unknown>) => string;
+  t: TFunction;
 }
 
 export function DeleteBranchDialog({

@@ -1,11 +1,15 @@
 import { expect, test } from "../../fixtures/landing.fixture.js";
+import { LANDING_COPY } from "../../helpers/selectors.js";
+
+const NAV = LANDING_COPY.en.nav;
 
 /**
- * Mobile nav drawer — driven by `device-type-detection`. These assertions
- * only make sense on the `landing-mobile` project; skip everywhere else.
+ * Mobile nav drawer — shown below the CSS breakpoint in `sections.scss`
+ * (900px). These assertions only make sense on the `landing-mobile` project;
+ * skip everywhere else.
  */
 const skipIfNotMobile = (projectName: string) =>
-  test.skip(projectName !== "landing-mobile", "mobile drawer only rendered on mobile device class");
+  test.skip(projectName !== "landing-mobile", "mobile drawer only shown on narrow viewports");
 
 test.describe("landing / mobile nav drawer", () => {
   test("toggle button swaps aria-expanded + reveals drawer", async ({ page }, testInfo) => {
@@ -21,9 +25,11 @@ test.describe("landing / mobile nav drawer", () => {
     await expect(toggle).toHaveAttribute("aria-expanded", "true");
     await expect(drawer).not.toHaveAttribute("hidden", "");
     await expect(drawer).toHaveClass(/open/);
-    await expect(drawer.getByRole("link", { name: /overview/i })).toBeVisible();
-    await expect(drawer.getByRole("link", { name: /privacy/i })).toBeVisible();
-    await expect(drawer.getByRole("link", { name: /contribute/i })).toBeVisible();
+    // Labels read from the shipped bundle: "Local-first" / "Open Source" no
+    // longer contain the words "privacy" / "contribute" the spec used to match.
+    for (const label of [NAV.overview, NAV.privacy, NAV.faq, NAV.contribute]) {
+      await expect(drawer.getByRole("link", { name: label, exact: true })).toBeVisible();
+    }
   });
 
   test("Escape closes the drawer", async ({ page }, testInfo) => {
@@ -43,7 +49,7 @@ test.describe("landing / mobile nav drawer", () => {
     await page.getByRole("button", { name: /open menu/i }).click();
     const drawer = page.locator(".nav-drawer");
     await expect(drawer).toHaveClass(/open/);
-    await drawer.getByRole("link", { name: /contribute/i }).click();
+    await drawer.getByRole("link", { name: NAV.contribute, exact: true }).click();
     await expect(drawer).not.toHaveClass(/open/);
     await expect(page).toHaveURL(/#contribute$/);
   });

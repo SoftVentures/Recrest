@@ -4,7 +4,9 @@ use std::sync::{Arc, OnceLock};
 use std::time::Duration;
 
 use notify::RecursiveMode;
-use notify_debouncer_full::{new_debouncer_opt, DebounceEventResult, Debouncer, NoCache};
+use notify_debouncer_full::{
+    new_debouncer_opt, Config as DebouncerConfig, DebounceEventResult, Debouncer, NoCache,
+};
 use tauri::{AppHandle, Emitter};
 use tokio::sync::{Mutex, Semaphore};
 
@@ -73,11 +75,10 @@ impl RepoWatcher {
         let watched_for_handler = Arc::clone(&watched);
 
         // `new_debouncer_opt` rather than `new_debouncer` solely to pass
-        // `NoCache` — see the note on `RepoWatcher`. Timeout and tick rate are
-        // unchanged (`None` still means timeout/4).
+        // `NoCache` — see the note on `RepoWatcher`. The tick rate stays at
+        // its default of timeout/4.
         let debouncer = new_debouncer_opt::<_, notify::RecommendedWatcher, NoCache>(
-            Duration::from_millis(500),
-            None,
+            DebouncerConfig::default().with_timeout(Duration::from_millis(500)),
             move |events: DebounceEventResult| {
                 let Ok(events) = events else { return };
                 let app = app.clone();
@@ -87,7 +88,6 @@ impl RepoWatcher {
                 });
             },
             NoCache::new(),
-            notify::Config::default(),
         )?;
 
         Ok(Self { debouncer, watched })

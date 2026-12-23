@@ -1536,10 +1536,7 @@ mod tests {
             .find_branch("feature", git2::BranchType::Local)
             .expect("local feature branch");
         let upstream = local.upstream().expect("upstream configured");
-        assert_eq!(
-            upstream.name().expect("name").expect("some"),
-            "origin/feature"
-        );
+        assert_eq!(upstream.name().expect("name"), "origin/feature");
     }
 
     /// Repo with `base` checked out and a `feature` branch one commit ahead

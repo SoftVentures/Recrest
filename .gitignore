@@ -185,3 +185,6 @@ landingpage/public/social/social-preview.png
 # Superpowers
 .superpowers
 docs/superpowers
+
+# wrangler dev state
+.wrangler/

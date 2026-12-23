@@ -1,0 +1,60 @@
+name: ↪️ Redirect old GitHub Pages URL
+
+# The landingpage used to live on GitHub Pages (softventures.github.io/Recrest).
+# It is now built and deployed by Cloudflare's Workers Builds integration (see
+# wrangler.jsonc). Pages keeps serving its last deployment forever, so without
+# this the old URL would show a frozen copy and compete with the new domain in
+# search results. Replace it with a redirect stub (meta refresh + canonical,
+# path and hash preserved).
+#
+# Only once the new site actually answers: the first step checks
+# recrest.soft-ventures.com, so the old URL never redirects into nothing while
+# the Cloudflare side is still being set up. If it fails for that reason,
+# re-run it from the Actions tab once the domain is live.
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/pages-redirect/**"
+      - ".github/workflows/redirect-github-pages.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: github-pages-redirect
+  cancel-in-progress: false
+
+jobs:
+  redirect:
+    name: Redirect the old GitHub Pages URL
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Guard — the new site is live
+        run: |
+          for attempt in 1 2 3 4 5 6; do
+            if curl -fsS --max-time 20 https://recrest.soft-ventures.com/ | grep -q "<title>Recrest"; then
+              echo "recrest.soft-ventures.com is live"
+              exit 0
+            fi
+            echo "::warning::recrest.soft-ventures.com not serving the landingpage yet (attempt $attempt), retrying in 30s..."
+            sleep 30
+          done
+          echo "::error::recrest.soft-ventures.com is not live — keeping the old GitHub Pages site. Re-run once the Cloudflare deploy works."
+          exit 1
+      - uses: actions/checkout@v7.0.1
+      - uses: actions/configure-pages@v6
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: .github/pages-redirect
+      - id: deployment
+        uses: actions/deploy-pages@v5
