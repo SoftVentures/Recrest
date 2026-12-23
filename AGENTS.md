@@ -14,6 +14,7 @@ Everything is driven from the root via yarn workspaces. Never `cd` into a sub-pa
 - `yarn dev:web` — same but runs only the Vite dev server on `http://localhost:3000`. Use this when you don't have Rust installed, are iterating on pure UI, or want to run in parallel with `yarn dev` (ports don't clash). Tauri IPC calls no-op gracefully via `isTauri()` in `app/src/lib/tauri/index.ts`.
 - `yarn build` — production Tauri build.
 - `yarn dev:landingpage` / `yarn build:landingpage` / `yarn preview:landingpage` — marketing site (`landingpage/`), dev on port **4321**, preview on **4322**, served at the root of https://recrest.soft-ventures.com (Cloudflare Workers static assets, `wrangler.jsonc`).
+- `yarn build:cloudflare` — what Cloudflare's Workers Builds runs for the site: download-link guard (`main` only), then `build:landingpage` and `build:demo`.
 - `yarn build:demo` — builds the app as the public live demo (`vite build --mode demo`, seeded IPC stub kept in the bundle) into `landingpage/dist/demo/`. Must run **after** `build:landingpage` (which empties `dist/`).
 - `yarn test:ts` — typecheck all workspaces (`tsc --noEmit` in shared/tests, `tsc -b` in app, `astro check` in landingpage). This is the fast feedback loop.
 - `yarn typecheck` — alias for the same thing.
@@ -33,7 +34,7 @@ Port selection depends on mode: Tauri binds **1420** (hard-coded in `tauri.conf.
 - `shared/` (`@recrest/shared`) — constants, types, pure utils. Compiled to `dist/` and consumed as a normal npm dep. `postinstall` and `predev` build it automatically; `app/tsconfig.app.json` has it as a TS project reference so composite builds work.
 - `app/` (`@recrest/app`) — React 19 + Vite + MUI v9 + Emotion frontend, and the Rust Tauri backend in `app/src-tauri/`.
 - `tests/` (`@recrest/tests`) — Playwright E2E.
-- `landingpage/` (`@recrest/landingpage`) — marketing site (Astro, statically prerendered per locale, with React islands + SCSS, **no MUI** by design), deployed to Cloudflare (`recrest.soft-ventures.com`) via `.github/workflows/deploy-landingpage.yml`.
+- `landingpage/` (`@recrest/landingpage`) — marketing site (Astro, statically prerendered per locale, with React islands + SCSS, **no MUI** by design), built and deployed by Cloudflare's Workers Builds Git integration (Worker `recrest`, `recrest.soft-ventures.com`; build settings live in the Cloudflare dashboard, see `wrangler.jsonc`).
 
 Do **not** add path aliases pointing `@recrest/shared` at the source files. `shared/` has `composite: true` and emits to `dist/`; the rest of the repo resolves it via `node_modules` (yarn symlink → shared's `package.json` main/types). Source imports would break `tsc -b`. For Vitest we instead use explicit `resolve.alias` in `app/vitest.config.ts`, because `vite-tsconfig-paths` would pick up the Solution `tsconfig.json` (which holds only references) and miss the app's real paths.
 
@@ -86,7 +87,7 @@ The landingpage hero embeds the **real web app** as an interactive, seeded live 
 - `yarn build:demo` builds the app with `vite build --mode demo --base /demo/`; `MODE === "demo"` keeps the dev IPC stub + seed in the bundle. **Regular builds tree-shake all of it** — the gate in `app/src/main.tsx` must keep the literal `import.meta.env.MODE === "demo"` / `import.meta.env.DEV` expressions (never refactor them into runtime variables or helpers, that defeats Rollup DCE; `app/dist` must contain no `devStub` chunk).
 - `landingpage/src/components/HeroDemo.tsx` renders the demo in an iframe at a fixed 1280×800 virtual desktop, CSS-scaled to the frame (`useDemoScale`), behind a click-to-interact overlay. The OS-specific titlebar chrome is drawn by the landingpage; the app hides its own via `__RECREST_DEV_STUB__`.
 - Theme/locale follow the landingpage: initial values via `?theme=`/`?lng=` query params (consumed by `app/src/lib/demo/demoBridge.ts`), live theme switches via `postMessage`. A language switch navigates to the other locale's page, which reloads the iframe with the new `?lng=`. The message/param contract lives in `shared/src/constants/demo.ts` — change both sides together.
-- The deploy workflow (GitHub Actions → `wrangler deploy`, never Cloudflare's own Git build) also runs when a release is published, and triggers on `app/**` and `shared/**` too, so the demo redeploys with every app change and cannot go stale. Demo sub-route hard refreshes 404 (static assets, no SPA fallback for `/demo/*`) — accepted.
+- Cloudflare's Workers Builds builds every push (`yarn build:cloudflare`) and deploys `main`, so the demo redeploys with every app change and cannot go stale. There is no GitHub Actions deploy job; `.github/workflows/redirect-github-pages.yml` only replaces the old GitHub Pages site with a redirect stub. Download links are pinned to the release tag, and after publishing a release the latest `main` build has to be retried in Cloudflare once (the guard rejects it while the release is still a draft). Demo sub-route hard refreshes 404 (static assets, no SPA fallback for `/demo/*`) — accepted.
 
 ## Conventions
 

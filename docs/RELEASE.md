@@ -252,27 +252,30 @@ The updater is **already active** with a published pubkey
 
 ## Landingpage deploy
 
-Independent pipeline (`.github/workflows/deploy-landingpage.yml`), served from
-the `recrest` Cloudflare Worker at https://recrest.soft-ventures.com:
+Cloudflare's **Workers Builds** Git integration builds and deploys the site
+(Worker `recrest`, https://recrest.soft-ventures.com). There is no GitHub
+Actions deploy job.
 
-- Triggered by any push to `main` touching `landingpage/**`, `app/**`,
-  `shared/**`, `package.json` or `wrangler.jsonc` (the live demo embeds the
-  real app, so it must not go stale), and by publishing a release
-  (`release: released`).
-- The download buttons link `releases/download/v<version>/…`, pinned to the
-  tag of the `package.json` version, so a cached or not-yet-redeployed page
-  keeps working after the next release.
-- Guarded by `scripts/check-download-links.mjs` before the build: a deploy made
-  between the version bump and the manual publish would link a draft release,
-  whose assets visitors cannot download. The guard fails the job instead,
-  leaving the previously deployed page in place; publishing the draft
-  re-triggers the workflow. Run it locally with `yarn guard:downloads`.
-- Builds `landingpage/` (Astro) and the live demo (`yarn build:demo`), then
-  `wrangler deploy` with the `CLOUDFLARE_API_TOKEN` / `CLOUDFLARE_ACCOUNT_ID`
-  repository secrets.
-- The Impressum env vars (`VITE_IMPRINT_*`) come from repository secrets.
-- A second job replaces the old GitHub Pages site with a redirect stub to the
-  new domain (`.github/pages-redirect/`).
+- Every push builds; only `main` deploys (`npx wrangler deploy`). Other branches
+  get `npx wrangler versions upload`, which is never served.
+- Build command `yarn build:cloudflare`:
+  1. `scripts/check-download-links.mjs --production-only`: on `main`, checks
+     that the release of the `package.json` version is published and carries
+     every linked asset. The download buttons link
+     `releases/download/v<version>/…`, so a deploy made between the version
+     bump and the manual publish would link a draft that visitors cannot
+     download. The guard fails the build instead, and the previously
+     deployed page stays live.
+  2. `yarn build:landingpage` (Astro), then `yarn build:demo` (the live demo).
+- **After publishing a release, retry the latest `main` build once** in the
+  Cloudflare dashboard (Workers & Pages → recrest → Deployments). Nothing is
+  pushed when a release is published, so Cloudflare would not rebuild on its
+  own, and the build of the version-bump commit was rejected by the guard.
+- Build variables are set in the Cloudflare dashboard (Settings → Build →
+  Variables and secrets): `NODE_VERSION` (= `.nvmrc`), `YARN_VERSION`
+  (= `packageManager`), and the Impressum values `VITE_IMPRINT_*` as secrets.
+- `.github/workflows/redirect-github-pages.yml` replaces the old GitHub Pages
+  site with a redirect stub to the new domain, once the new domain answers.
 
 ## Rolling back
 
