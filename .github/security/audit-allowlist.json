@@ -1,4 +1,17 @@
 {
   "$comment": "Accepted JS advisories, read by scripts/security-audit-js.cjs. Every entry needs id (GHSA id as printed by the gate), reason and expires (YYYY-MM-DD, at most 30 days out). Expired entries fail the gate. Rust exceptions live in app/src-tauri/deny.toml [advisories].ignore.",
-  "advisories": []
+  "advisories": [
+    {
+      "id": "GHSA-42h4-gpjh-8xhf",
+      "package": "domutils@3.2.2",
+      "reason": "dev-only: domutils 3.x reaches us through webdriverio -> cheerio (Tauri E2E driver) and astro -> svgo -> css-select (build-time SVG optimisation), both of which only ever parse our own HTML/SVG, never visitor or remote input. The fix is domutils 4.x, which requires domhandler 6; the latest cheerio (1.2.0), cheerio-select (2.1.0) and svgo (4.1.0) still pin the domutils 3 / domhandler 5 API, so a resolution would break them. Drop this entry once they move to domutils 4.",
+      "expires": "2027-01-22"
+    },
+    {
+      "id": "GHSA-67qx-9g9r-35qr",
+      "package": "domutils@3.2.2",
+      "reason": "dev-only: domutils 3.x reaches us through webdriverio -> cheerio (Tauri E2E driver) and astro -> svgo -> css-select (build-time SVG optimisation), both of which only ever parse our own HTML/SVG, never visitor or remote input. The fix is domutils 4.x, which requires domhandler 6; the latest cheerio (1.2.0), cheerio-select (2.1.0) and svgo (4.1.0) still pin the domutils 3 / domhandler 5 API, so a resolution would break them. Drop this entry once they move to domutils 4.",
+      "expires": "2027-01-22"
+    }
+  ]
 }
