@@ -1,14 +1,16 @@
 // Cloudflare Worker that serves the landingpage (incl. the live demo under
 // /demo/) as static assets at https://recrest.soft-ventures.com.
 //
-// Deployed by `.github/workflows/deploy-landingpage.yml` (`wrangler deploy`
-// after `yarn build:landingpage && yarn build:demo`), never by Cloudflare's own
-// Git build: the deploy is gated on `scripts/check-download-links.mjs` and needs
-// the imprint secrets, both of which live in GitHub Actions.
+// Built and deployed by Cloudflare's Workers Builds Git integration, managed in
+// the dashboard (Workers & Pages → recrest → Settings → Build):
+//   build command   yarn build:cloudflare   (download guard, landingpage, demo)
+//   deploy command  npx wrangler deploy     (production branch: main)
+//   build variables VITE_IMPRINT_*          (see docs/RELEASE.md)
+// Every other branch only gets `wrangler versions upload`, never deployed.
 //
 // `custom_domain: true` makes wrangler attach the hostname to this Worker and
 // create its DNS record + certificate — the `soft-ventures.com` zone has to be
-// in the same Cloudflare account as the API token used for the deploy.
+// in the same Cloudflare account as the Worker.
 {
   "name": "recrest",
   "compatibility_date": "2026-11-01",

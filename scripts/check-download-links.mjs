@@ -16,8 +16,8 @@
  * What can still go wrong is the other end of the window. release-please bumps
  * the version in a commit of its own; the tag push then produces a DRAFT release
  * which a human publishes by hand, and a draft's assets are not downloadable
- * for visitors. That bump commit also matches `deploy-landingpage.yml`'s
- * `package.json` / `app/**` triggers, so the site is rebuilt inside that window
+ * for visitors. That bump commit lands on `main`, which Cloudflare builds and
+ * deploys on every push, so the site is rebuilt inside that window
  * with every download button pointing at a release nobody can see yet. Nothing
  * else says so: `tests/src/e2e/landing/05-download-button.spec.ts` compares the
  * rendered href against `EXPECTED_DOWNLOAD_ASSETS`, which is spelled from the
@@ -37,9 +37,10 @@
  *   2. a PUBLISHED release tagged `v<version>` exists — not a draft.
  *   3. every filename the page links exists as an asset of that release.
  *
- * Wired into `deploy-landingpage.yml` ahead of the build, so a page that would
- * ship dead buttons is never uploaded and the previously deployed one — whose
- * tag-pinned links still work — stays live. Deliberately NOT part of `ci.yml`:
+ * Runs first in `yarn build:cloudflare`, the build command of the Cloudflare
+ * Workers Builds integration, so a page that would ship dead buttons is never
+ * deployed and the previously deployed one — whose tag-pinned links still
+ * work — stays live. Deliberately NOT part of `ci.yml`:
  * on a release PR the version is bumped before the release exists, and a
  * required gate that goes red on every release PR is the exact failure mode the
  * comment on `EXPECTED_APP_VERSION` argues against.
@@ -48,6 +49,8 @@
  *   node scripts/check-download-links.mjs                 check the release of the package.json version
  *   node scripts/check-download-links.mjs --version=1.2.3   pretend the page was built at this
  *                                                         version (failure-case drill)
+ *   node scripts/check-download-links.mjs --production-only  skip on Workers Builds preview
+ *                                                         builds (any branch but main)
  */
 import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
@@ -77,6 +80,20 @@ function fail(message, hint) {
   console.error(`\n${TAG} FAIL: ${message}\n`);
   if (hint) console.error(`${hint}\n`);
   process.exit(1);
+}
+
+// Workers Builds also builds every pull-request branch (as a preview version
+// that is never deployed). Those must not fail on this guard: a release-please
+// PR bumps the version before its release exists, which is exactly what the
+// guard rejects. Only `main` deploys, so only `main` is checked. Outside
+// Workers Builds (`WORKERS_CI_BRANCH` unset, e.g. locally) it always runs.
+const PRODUCTION_BRANCH = "main";
+const ciBranch = process.env.WORKERS_CI_BRANCH;
+if (process.argv.includes("--production-only") && ciBranch && ciBranch !== PRODUCTION_BRANCH) {
+  console.log(
+    `${TAG} skipped — preview build of branch "${ciBranch}", only ${PRODUCTION_BRANCH} deploys.`,
+  );
+  process.exit(0);
 }
 
 const rootVersion = JSON.parse(readFileSync(path.join(ROOT, "package.json"), "utf8")).version;
@@ -167,7 +184,8 @@ if (status === 404) {
           `${expected.length} download buttons would 404.`
       : `${slug} has no published release tagged ${tag} — all ${expected.length} download buttons would 404.`,
     "This is the release-please window: the version was bumped, but the release for it has not been\n" +
-      "published yet. Publish the draft — that triggers this workflow again via `release: released`.\n" +
+      "published yet. Publish the draft, then retry the latest main build of the `recrest` Worker in\n" +
+      "Cloudflare (Workers & Pages → recrest → Deployments / Builds).\n" +
       "Until then the currently deployed page keeps linking the previous release, which is why this\n" +
       "build must not replace it.",
   );
