@@ -1978,8 +1978,10 @@ footer {
   transform-box: fill-box;
 }
 
-/* Scroll-triggered reveal */
-.reveal {
+/* Scroll-triggered reveal. Gated on the `js` class the head script sets, so
+   without JavaScript (most crawlers, reader modes) the content is simply
+   visible instead of stuck at opacity 0. */
+.js .reveal {
   opacity: 0;
   transform: translateY(18px);
   transition:
@@ -1987,7 +1989,7 @@ footer {
     transform 0.8s cubic-bezier(0.2, 0.7, 0.2, 1);
   will-change: opacity, transform;
 }
-.reveal.is-visible {
+.js .reveal.is-visible {
   opacity: 1;
   transform: none;
 }
@@ -2018,7 +2020,7 @@ footer {
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
-  .reveal {
+  .js .reveal {
     opacity: 1;
     transform: none;
   }

@@ -1,0 +1,217 @@
+---
+// Self-hosted fonts (weight axis only). Served from our own origin so no
+// visitor IP is sent to Google's font CDN — see the privacy policy.
+import "@fontsource-variable/inter/wght.css";
+import "@fontsource-variable/jetbrains-mono/wght.css";
+
+import { Footer } from "../components/entries";
+import { LanguageSwitcher, Nav } from "../components/islands";
+import { getI18n } from "../i18n";
+import {
+  DEFAULT_LOCALE,
+  LOCALE_META,
+  LOCALE_STORAGE_KEY,
+  type Locale,
+  SUPPORTED_LOCALES,
+  THEME_STORAGE_KEY,
+} from "../i18n/locales";
+import { type PageId, pagePath } from "../lib/routes";
+import { type PageSeo, buildJsonLd, serializeJsonLd } from "../lib/seo";
+import { OG_IMAGE, absoluteUrl } from "../lib/site";
+import "../styles/globals.scss";
+import "../styles/sections.scss";
+// Tokens first so custom properties are defined before any component CSS
+// references them (same ordering principle as in the app workspace).
+import "../styles/tokens.scss";
+
+interface Props {
+  locale: Locale;
+  /** `null` for pages without language twins or canonical (404). */
+  page: PageId | null;
+  title: string;
+  description: string;
+  /** Structured data for the page; omitted on the 404. */
+  seo?: Omit<PageSeo, "locale" | "page" | "title" | "description">;
+  noindex?: boolean;
+}
+
+const { locale, page, title, description, seo, noindex = false } = Astro.props;
+const t = getI18n(locale).t;
+
+const canonical = page ? absoluteUrl(pagePath(page, locale)) : null;
+const alternates = page
+  ? SUPPORTED_LOCALES.map((l) => ({ hreflang: l, href: absoluteUrl(pagePath(page, l)) }))
+  : [];
+const ogImage = absoluteUrl(OG_IMAGE.path);
+const jsonLd =
+  page && seo ? serializeJsonLd(buildJsonLd({ locale, page, title, description, ...seo })) : null;
+
+// Runs before first paint, before any module: theme (anti-flash), legacy
+// hash routes of the old SPA, and the first-visit language redirect.
+//
+//  - Theme: mirrors ThemeToggle's storage key; without this the page would
+//    paint light and flip for dark visitors.
+//  - Legacy routes: `/#/download` and `/#/legal/<page>` were the old SPA's
+//    URLs (still linked from release notes and the GitHub Pages stub). Same
+//    mapping as `legacyHashTarget()` in lib/routes.ts, which is unit-tested.
+//  - Language: EN pages only. An explicit choice (stored by the language
+//    switcher) wins; otherwise a German browser goes to `/de/` once. Crawlers
+//    report English and are never redirected, and DE URLs never redirect, so
+//    every page stays reachable and indexable under its own URL.
+const bootConfig = {
+  themeKey: THEME_STORAGE_KEY,
+  localeKey: LOCALE_STORAGE_KEY,
+  locale,
+  isHome: page === "home",
+  homePath: pagePath("home", locale),
+  dePath: page ? pagePath(page, "de") : null,
+  defaultLocale: DEFAULT_LOCALE,
+};
+---
+
+<!doctype html>
+<html lang={locale} data-theme="light">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    {noindex && <meta name="robots" content="noindex" />}
+    {canonical && <link rel="canonical" href={canonical} />}
+    {alternates.map((alt) => (
+      <link rel="alternate" hreflang={alt.hreflang} href={alt.href} />
+    ))}
+    {page && (
+      <link
+        rel="alternate"
+        hreflang="x-default"
+        href={absoluteUrl(pagePath(page, DEFAULT_LOCALE))}
+      />
+    )}
+
+    <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0b0b0f" media="(prefers-color-scheme: dark)" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="author" content="SoftVentures" />
+    <link rel="icon" type="image/svg+xml" href="/assets/recrest-icon-light.svg" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Recrest" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    {canonical && <meta property="og:url" content={canonical} />}
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:image:width" content={String(OG_IMAGE.width)} />
+    <meta property="og:image:height" content={String(OG_IMAGE.height)} />
+    <meta property="og:image:alt" content={t("hero.titleLine1") + " " + t("hero.titleLine2")} />
+    <meta property="og:locale" content={LOCALE_META[locale].og} />
+    {SUPPORTED_LOCALES.filter((l) => l !== locale).map((l) => (
+      <meta property="og:locale:alternate" content={LOCALE_META[l].og} />
+    ))}
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImage} />
+
+    {jsonLd && <script type="application/ld+json" set:html={jsonLd} />}
+
+    <script is:inline define:vars={{ cfg: bootConfig }}>
+      (function () {
+        var root = document.documentElement;
+        root.classList.add("js");
+        try {
+          var stored = localStorage.getItem(cfg.themeKey);
+          var theme =
+            stored === "light" || stored === "dark"
+              ? stored
+              : matchMedia("(prefers-color-scheme: dark)").matches
+                ? "dark"
+                : "light";
+          root.setAttribute("data-theme", theme);
+        } catch (e) {
+          void e;
+        }
+
+        if (cfg.isHome) {
+          var hash = location.hash;
+          var legal = /^#\/legal\/(imprint|privacy-policy|accessibility)$/.exec(hash);
+          var target =
+            hash === "#/download"
+              ? cfg.homePath + "download/"
+              : legal
+                ? cfg.homePath + legal[1] + "/"
+                : null;
+          if (target) {
+            location.replace(target);
+            return;
+          }
+        }
+
+        if (cfg.locale === cfg.defaultLocale && cfg.dePath) {
+          try {
+            var choice = localStorage.getItem(cfg.localeKey);
+            var browser =
+              (navigator.languages && navigator.languages[0]) || navigator.language || "";
+            if (choice === "de" || (!choice && /^de\b/i.test(browser))) {
+              location.replace(cfg.dePath + location.search + location.hash);
+            }
+          } catch (e) {
+            void e;
+          }
+        }
+      })();
+    </script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">
+      {t("a11y.skipToContent")}
+    </a>
+    <Nav client:load locale={locale} />
+    <slot />
+    <Footer locale={locale}>
+      <LanguageSwitcher slot="languageSwitcher" client:idle locale={locale} />
+    </Footer>
+
+    <script>
+      import { THEME_STORAGE_KEY } from "../i18n/locales";
+      import { THEME_TOGGLE_ATTR } from "../lib/theme";
+
+      // Theme toggle — delegated, so it works before the nav island hydrates.
+      document.addEventListener("click", (event) => {
+        const target = event.target as Element | null;
+        if (!target?.closest(`[${THEME_TOGGLE_ATTR}]`)) return;
+        const root = document.documentElement;
+        const next = root.getAttribute("data-theme") === "dark" ? "light" : "dark";
+        root.setAttribute("data-theme", next);
+        try {
+          localStorage.setItem(THEME_STORAGE_KEY, next);
+        } catch {
+          // Storage blocked (private mode) — the toggle still works for this page.
+        }
+      });
+
+      // Scroll-triggered reveal for `.reveal` blocks (CSS hides them only when
+      // the head script has set `html.js`, so no-JS readers see everything).
+      const elements = document.querySelectorAll<HTMLElement>(".reveal");
+      const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+      if (reduced || !("IntersectionObserver" in window)) {
+        elements.forEach((el) => el.classList.add("is-visible"));
+      } else {
+        const observer = new IntersectionObserver(
+          (entries) => {
+            for (const entry of entries) {
+              if (entry.isIntersecting) {
+                entry.target.classList.add("is-visible");
+                observer.unobserve(entry.target);
+              }
+            }
+          },
+          { threshold: 0.12, rootMargin: "0px 0px -60px 0px" },
+        );
+        elements.forEach((el) => observer.observe(el));
+      }
+    </script>
+  </body>
+</html>

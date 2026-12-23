@@ -1,0 +1,29 @@
+---
+import { Accessibility, LegalLayout } from "../../components/entries";
+import { getI18n } from "../../i18n";
+import type { Locale } from "../../i18n/locales";
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import { readImprint } from "../../lib/imprint";
+import { localeStaticPaths } from "../../lib/routes";
+
+export const getStaticPaths = localeStaticPaths;
+
+const { locale } = Astro.props as { locale: Locale };
+const t = getI18n(locale).t;
+---
+
+<BaseLayout
+  locale={locale}
+  page="accessibility"
+  title={t("meta.accessibility.title")}
+  description={t("meta.accessibility.description")}
+  seo={{
+    productDescription: t("meta.home.description"),
+    homeName: "Recrest",
+    breadcrumbName: t("legal.nav.accessibility"),
+  }}
+>
+  <LegalLayout locale={locale} current="accessibility">
+    <Accessibility locale={locale} result={readImprint()} />
+  </LegalLayout>
+</BaseLayout>

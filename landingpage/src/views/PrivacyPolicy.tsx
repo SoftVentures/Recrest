@@ -1,12 +1,19 @@
 import { Trans, useTranslation } from "react-i18next";
 
-import { loadImprint } from "@recrest/shared";
+import type { ImprintLoadResult } from "@recrest/shared";
 
+import { useLocale } from "../i18n/react";
 import { LEGAL_LAST_REVIEWED, formatLegalDate } from "../lib/legal";
+import { pagePath } from "../lib/routes";
 
-export function PrivacyPolicy() {
-  const { t, i18n } = useTranslation();
-  const result = loadImprint(import.meta.env as unknown as Record<string, string | undefined>);
+type Props = {
+  /** Build-time imprint data (see `lib/imprint.ts`). */
+  result: ImprintLoadResult;
+};
+
+export function PrivacyPolicy({ result }: Props) {
+  const { t } = useTranslation();
+  const locale = useLocale();
   const imprint = result.ok ? result.imprint : null;
 
   return (
@@ -36,7 +43,7 @@ export function PrivacyPolicy() {
           </address>
         ) : (
           <p>
-            <a href="#/legal/imprint">{t("legal.nav.imprint")}</a>
+            <a href={pagePath("imprint", locale)}>{t("legal.nav.imprint")}</a>
           </p>
         )}
       </section>
@@ -95,7 +102,7 @@ export function PrivacyPolicy() {
 
       <p className="legal-updated">
         {t("legal.lastUpdated", {
-          date: formatLegalDate(LEGAL_LAST_REVIEWED, i18n.language),
+          date: formatLegalDate(LEGAL_LAST_REVIEWED, locale),
         })}
       </p>
     </>

@@ -4,17 +4,21 @@ import { useTranslation } from "react-i18next";
 
 import { useDevice } from "../hooks/useDevice";
 import { useScrolledNav } from "../hooks/useScrolledNav";
-import type { Theme } from "../hooks/useTheme";
+import { useLocale } from "../i18n/react";
+import { pagePath, sectionPath } from "../lib/routes";
 import { ThemeToggle } from "./ThemeToggle";
 import { BrandMark, GithubIcon } from "./icons";
 
-type Props = {
-  theme: Theme;
-  onToggleTheme: () => void;
-};
+const SECTIONS = [
+  { id: "features", key: "nav.overview" },
+  { id: "privacy", key: "nav.privacy" },
+  { id: "faq", key: "nav.faq" },
+  { id: "contribute", key: "nav.contribute" },
+] as const;
 
-export function Nav({ theme, onToggleTheme }: Props) {
+export function Nav() {
   const { t } = useTranslation();
+  const locale = useLocale();
   const scrolled = useScrolledNav();
   const device = useDevice();
   const isNarrow = device.isMobile || device.isTablet;
@@ -34,24 +38,18 @@ export function Nav({ theme, onToggleTheme }: Props) {
     return () => window.removeEventListener("keydown", onKey);
   }, [open]);
 
-  const navLinks = (
-    <>
-      <a href="#main" onClick={() => setOpen(false)}>
-        {t("nav.overview")}
-      </a>
-      <a href="#privacy" onClick={() => setOpen(false)}>
-        {t("nav.privacy")}
-      </a>
-      <a href="#contribute" onClick={() => setOpen(false)}>
-        {t("nav.contribute")}
-      </a>
-    </>
-  );
+  // Section anchors carry the home path, so they work from every page (on the
+  // home page itself the browser only scrolls — the path does not change).
+  const navLinks = SECTIONS.map(({ id, key }) => (
+    <a key={id} href={sectionPath(id, locale)} onClick={() => setOpen(false)}>
+      {t(key)}
+    </a>
+  ));
 
   return (
-    <nav className={`nav${scrolled ? " scrolled" : ""}`}>
+    <nav className={`nav${scrolled ? " scrolled" : ""}`} aria-label={t("nav.label")}>
       <div className="wrap nav-inner">
-        <a href="#" className="brand">
+        <a href={pagePath("home", locale)} className="brand">
           <span className="brand-mark">
             <BrandMark />
           </span>
@@ -61,7 +59,7 @@ export function Nav({ theme, onToggleTheme }: Props) {
         {!isNarrow ? <div className="nav-links">{navLinks}</div> : null}
 
         <div className="nav-right">
-          <ThemeToggle theme={theme} onToggle={onToggleTheme} />
+          <ThemeToggle />
           {!isNarrow ? (
             <a
               href={__REPO_URL__}
@@ -73,7 +71,7 @@ export function Nav({ theme, onToggleTheme }: Props) {
               {t("nav.github")}
             </a>
           ) : null}
-          <a href="#/download" className="btn btn-primary btn-sm">
+          <a href={pagePath("download", locale)} className="btn btn-primary btn-sm">
             {t("nav.download")}
           </a>
           {isNarrow ? (

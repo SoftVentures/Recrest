@@ -30,9 +30,15 @@ export const test = base.extend<LandingOptions>({
     }
     await page.addInitScript(
       ([localeKey, themeKey, l, t, ua]) => {
+        // Init scripts run on every navigation, but the seed must only apply
+        // once per tab: the language switcher navigates to a new URL and
+        // stores the visitor's choice, which a re-seed would overwrite.
         try {
-          window.localStorage.setItem(localeKey, l);
-          window.localStorage.setItem(themeKey, t);
+          if (!window.sessionStorage.getItem("__recrestSeeded")) {
+            window.localStorage.setItem(localeKey, l);
+            window.localStorage.setItem(themeKey, t);
+            window.sessionStorage.setItem("__recrestSeeded", "1");
+          }
         } catch {
           // storage may be blocked in private contexts; harmless in Playwright.
         }
@@ -48,6 +54,16 @@ export const test = base.extend<LandingOptions>({
         fakeUserAgent ?? "",
       ] as const,
     );
+    // The page is prerendered; interactive parts (nav drawer, language
+    // switcher, demo, download highlight) are Astro islands that hydrate after
+    // load. Astro drops the `ssr` attribute once an island has hydrated, so
+    // every navigation waits for that before the spec starts clicking.
+    const goto = page.goto.bind(page);
+    page.goto = async (...args: Parameters<typeof page.goto>) => {
+      const response = await goto(...args);
+      await page.waitForFunction(() => !document.querySelector("astro-island[ssr]"));
+      return response;
+    };
     await use(page);
   },
 });

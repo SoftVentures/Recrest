@@ -1,9 +1,9 @@
 import { expect, test } from "../../fixtures/landing.fixture.js";
-import { DOWNLOAD_ROUTE_HASH, REPO_URL } from "../../helpers/constants.js";
+import { DOWNLOAD_PATH, REPO_URL } from "../../helpers/constants.js";
 import { LANDING_COPY } from "../../helpers/selectors.js";
 
 test.describe("landing / nav", () => {
-  test("brand + three nav links + GitHub + download visible", async ({ page }, testInfo) => {
+  test("brand + four section links + GitHub + download visible", async ({ page }, testInfo) => {
     await page.goto("/");
     const nav = page.locator("nav.nav");
     await expect(nav).toBeVisible();
@@ -17,7 +17,7 @@ test.describe("landing / nav", () => {
       await expect(nav.locator(".nav-links")).toHaveCount(0);
       await expect(nav.getByRole("button", { name: /open menu/i })).toBeVisible();
     } else {
-      await expect(nav.locator(".nav-links a")).toHaveCount(3);
+      await expect(nav.locator(".nav-links a")).toHaveCount(4);
       const githubLink = nav
         .locator(".nav-right a")
         .filter({ hasText: LANDING_COPY.en.nav.github });
@@ -26,7 +26,7 @@ test.describe("landing / nav", () => {
     }
 
     // Primary download link stays visible on every viewport.
-    const downloadAnchor = nav.locator(`.nav-right a[href="${DOWNLOAD_ROUTE_HASH}"]`);
+    const downloadAnchor = nav.locator(`.nav-right a[href="${DOWNLOAD_PATH}"]`);
     await expect(downloadAnchor).toBeVisible();
     await expect(downloadAnchor).toHaveText(LANDING_COPY.en.nav.download);
   });

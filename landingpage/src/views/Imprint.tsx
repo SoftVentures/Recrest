@@ -1,10 +1,14 @@
 import { Trans, useTranslation } from "react-i18next";
 
-import { IMPRINT_ENV_KEYS, loadImprint } from "@recrest/shared";
+import type { ImprintLoadResult } from "@recrest/shared";
 
-export function Imprint() {
+type Props = {
+  /** Build-time imprint data (see `lib/imprint.ts`). */
+  result: ImprintLoadResult;
+};
+
+export function Imprint({ result }: Props) {
   const { t } = useTranslation();
-  const result = loadImprint(import.meta.env as unknown as Record<string, string | undefined>);
 
   if (!result.ok) {
     return (
@@ -89,10 +93,6 @@ export function Imprint() {
         <h2>{t("legal.imprint.sections.copyright")}</h2>
         <p>{t("legal.imprint.copyrightBody")}</p>
       </section>
-
-      <p className="legal-note" aria-hidden="true" hidden>
-        {IMPRINT_ENV_KEYS.name /* keep type reference for tree-shaking */}
-      </p>
     </>
   );
 }

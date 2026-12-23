@@ -22,7 +22,7 @@ const ROUTES = [
 test.describe("landing / legal — English", () => {
   for (const route of ROUTES) {
     test(`${route.hash} renders with heading + tabs`, async ({ page }) => {
-      await page.goto(`/#/legal/${route.hash}`);
+      await page.goto(`/${route.hash}/`);
       await expect(page.getByRole("heading", { level: 1, name: route.en.heading })).toBeVisible();
       await expect(page.locator(".legal-subtitle")).toContainText(route.en.sub);
       const activeTab = page.locator(".legal-tab.active");
@@ -38,30 +38,36 @@ test.describe("landing / legal — English", () => {
     await footer.scrollIntoViewIfNeeded();
     await expect(footer.getByRole("link", { name: "Imprint" })).toHaveAttribute(
       "href",
-      "#/legal/imprint",
+      "/imprint/",
     );
     await expect(footer.getByRole("link", { name: "Privacy policy" })).toHaveAttribute(
       "href",
-      "#/legal/privacy-policy",
+      "/privacy-policy/",
     );
     await expect(footer.getByRole("link", { name: "Accessibility" })).toHaveAttribute(
       "href",
-      "#/legal/accessibility",
+      "/accessibility/",
     );
   });
 
   test("back-to-home link returns to the landing root", async ({ page }) => {
-    await page.goto("/#/legal/imprint");
+    await page.goto("/imprint/");
     const back = page.getByRole("link", { name: /back to homepage/i });
-    await expect(back).toHaveAttribute("href", "#");
+    await expect(back).toHaveAttribute("href", "/");
     await back.click();
     await expect(
       page.getByRole("heading", { level: 1, name: /all your local git repos/i }),
     ).toBeVisible();
   });
 
+  test("old hash routes forward to the real legal pages", async ({ page }) => {
+    await page.goto("/#/legal/privacy-policy");
+    await expect(page).toHaveURL(/\/privacy-policy\/$/);
+    await expect(page.getByRole("heading", { level: 1, name: "Privacy policy" })).toBeVisible();
+  });
+
   test("imprint loader: test-data .env is rendered", async ({ page }) => {
-    await page.goto("/#/legal/imprint");
+    await page.goto("/imprint/");
     const address = page.locator(".legal-address").first();
     await expect(address).toBeVisible();
     // Test values from landingpage/.env — swapped for real secrets in CI deploy.
@@ -76,7 +82,9 @@ test.describe("landing / legal — Deutsch", () => {
 
   for (const route of ROUTES) {
     test(`${route.hash} rendert DE-Heading + Subtitle`, async ({ page }) => {
-      await page.goto(`/#/legal/${route.hash}`);
+      // The stored DE choice sends the EN URL to its /de/ twin.
+      await page.goto(`/${route.hash}/`);
+      await expect(page).toHaveURL(new RegExp(`/de/${route.hash}/$`));
       await expect(page.getByRole("heading", { level: 1, name: route.de.heading })).toBeVisible();
       await expect(page.locator(".legal-subtitle")).toContainText(route.de.sub);
     });
@@ -86,7 +94,7 @@ test.describe("landing / legal — Deutsch", () => {
 test.describe("landing / legal — a11y", () => {
   for (const route of ROUTES) {
     test(`axe: no violations on /${route.hash}`, async ({ page }) => {
-      await page.goto(`/#/legal/${route.hash}`);
+      await page.goto(`/${route.hash}/`);
       const result = await scanA11y(page);
       if (result.blocking > 0) {
         console.log(

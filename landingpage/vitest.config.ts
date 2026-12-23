@@ -1,7 +1,7 @@
 import react from "@vitejs/plugin-react";
 import { defineConfig } from "vitest/config";
 
-import rootPkg from "../package.json";
+import rootPkg from "../package.json" with { type: "json" };
 
 export default defineConfig({
   plugins: [react()],

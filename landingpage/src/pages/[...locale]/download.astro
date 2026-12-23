@@ -1,0 +1,29 @@
+---
+import { DownloadPage } from "../../components/entries";
+import { DownloadGrid } from "../../components/islands";
+import { getI18n } from "../../i18n";
+import type { Locale } from "../../i18n/locales";
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import { localeStaticPaths } from "../../lib/routes";
+
+export const getStaticPaths = localeStaticPaths;
+
+const { locale } = Astro.props as { locale: Locale };
+const t = getI18n(locale).t;
+---
+
+<BaseLayout
+  locale={locale}
+  page="download"
+  title={t("meta.download.title")}
+  description={t("meta.download.description")}
+  seo={{
+    productDescription: t("meta.home.description"),
+    homeName: "Recrest",
+    breadcrumbName: t("download.title"),
+  }}
+>
+  <DownloadPage locale={locale}>
+    <DownloadGrid slot="grid" client:load locale={locale} />
+  </DownloadPage>
+</BaseLayout>

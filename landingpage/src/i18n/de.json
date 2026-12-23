@@ -1,4 +1,30 @@
 {
+  "meta": {
+    "home": {
+      "title": "Recrest — Alle lokalen Git-Repos in einem nativen Dashboard",
+      "description": "Kostenlose Open-Source-Desktop-App für macOS, Windows & Linux: alle lokalen Git-Repos, ihr Status, Pull Requests und CI-Checks von GitHub, GitLab und Bitbucket."
+    },
+    "download": {
+      "title": "Recrest herunterladen für macOS, Windows und Linux",
+      "description": "Kostenlose Installer für macOS (Apple Silicon & Intel), Windows (x64 & ARM64) und Linux (.deb, .rpm, AUR) — mit Schritten für den ersten Start der unsignierten Builds."
+    },
+    "imprint": {
+      "title": "Impressum — Recrest",
+      "description": "Angaben zum Anbieter der Recrest-Website gemäß § 5 DDG."
+    },
+    "privacyPolicy": {
+      "title": "Datenschutzerklärung — Recrest",
+      "description": "Wie die Recrest-Website und die Desktop-App mit personenbezogenen Daten umgehen: kein Tracking, keine Analytics, keine Cookies, keine Telemetrie."
+    },
+    "accessibility": {
+      "title": "Erklärung zur Barrierefreiheit — Recrest",
+      "description": "Recrests Anspruch an WCAG 2.1 AA: Barrierefreiheits-Funktionen von Website und Desktop-App, bekannte Einschränkungen und Feedback-Möglichkeiten."
+    },
+    "notFound": {
+      "title": "Seite nicht gefunden — Recrest",
+      "description": "Diese Seite existiert nicht."
+    }
+  },
   "nav": {
     "overview": "Überblick",
     "privacy": "Lokal-first",
@@ -6,7 +32,9 @@
     "github": "GitHub",
     "download": "Download",
     "toggleTheme": "Design umschalten",
-    "menu": "Menü öffnen"
+    "menu": "Menü öffnen",
+    "faq": "FAQ",
+    "label": "Hauptnavigation"
   },
   "hero": {
     "eyebrow": "v{{version}} — Git-Aktionen + volle GitLab- & Bitbucket-Unterstützung",
@@ -66,6 +94,37 @@
       "stars_other": "{{count}} Stars"
     }
   },
+  "features": {
+    "eyebrow": "Funktionen",
+    "title": "Alles über deine Repos. <1>Ein Fenster.</1>",
+    "body": "Zeig Recrest die Ordner, in denen dein Code liegt. Es findet jedes Git-Repository und hält seinen Zustand aktuell — lokal und in Echtzeit.",
+    "items": {
+      "repos": {
+        "title": "Jedes Repository auf einen Blick",
+        "body": "Branch, Ahead/Behind, geänderte Dateien und letzter Commit für jedes lokale Repo. Dateisystem-Watching hält den Status live — ohne manuelles Aktualisieren."
+      },
+      "prs": {
+        "title": "Pull & Merge Requests",
+        "body": "Offene PRs und MRs von GitHub, GitLab und Bitbucket in einer Liste, mit Diffs und Inline-Kommentaren."
+      },
+      "ci": {
+        "title": "CI-Checks & Pipelines",
+        "body": "GitHub Actions, GitLab- und Bitbucket-Pipelines: Läufe verfolgen, Workflows starten oder abbrechen und den Deployment-Status sehen."
+      },
+      "git": {
+        "title": "Git-Aktionen für den Alltag",
+        "body": "Stagen, verwerfen, committen und stashen, alle Repos auf einmal fetchen und pullen, alte Branches aufräumen — ohne Terminal."
+      },
+      "activity": {
+        "title": "Aktivität & Insights",
+        "body": "Commit-Verlauf, Autoren-Ranglisten, Streaks, CI-Gesundheit, Time-to-Merge und Sprachverteilung — alles auf deinem Rechner berechnet."
+      },
+      "keyboard": {
+        "title": "Tastatur zuerst",
+        "body": "Strg/Cmd + K öffnet die Befehlspalette. Spring in jedes Repo oder öffne es in deiner IDE oder im Terminal."
+      }
+    }
+  },
   "privacy": {
     "eyebrow": "Lokal-first",
     "title": "Nichts verlässt deine Maschine.",
@@ -101,6 +160,48 @@
         "body": "Lokaler Status aktualisiert sich weiter. Remote-Zustand läuft weiter, sobald du wieder online bist."
       }
     }
+  },
+  "faq": {
+    "eyebrow": "FAQ",
+    "title": "Fragen und Antworten.",
+    "items": [
+      {
+        "q": "Was ist Recrest?",
+        "a": "Recrest ist eine kostenlose Open-Source-Desktop-App für macOS, Windows und Linux, die alle deine lokalen Git-Repositories in einem Dashboard zeigt: Working-Tree-Status, Branches, offene Pull und Merge Requests sowie CI-Checks von GitHub, GitLab und Bitbucket."
+      },
+      {
+        "q": "Ist Recrest kostenlos?",
+        "a": "Ja. Recrest ist kostenlos und Open Source unter der MIT-Lizenz. Es gibt keine Bezahlversion, kein Konto und keine Registrierung."
+      },
+      {
+        "q": "Lädt Recrest meinen Code oder meine Repository-Liste hoch?",
+        "a": "Nein. Recrest liest deine Repositories direkt von der Festplatte und spricht von deinem Rechner aus direkt mit den APIs von GitHub, GitLab und Bitbucket. Es gibt keinen Recrest-Server, keine Telemetrie und keine Analytics. Absturzberichte sind standardmäßig aus und werden nur gesendet, wenn du sie aktivierst."
+      },
+      {
+        "q": "Welche Git-Hoster unterstützt Recrest?",
+        "a": "GitHub, GitLab und Bitbucket. Für alle drei zeigt Recrest Pull und Merge Requests, Diffs mit Inline-Kommentaren, CI- und Pipeline-Läufe sowie den Deployment-Status. Verbunden wird mit einem Personal Access Token (GitHub, GitLab) oder einem App-Passwort (Bitbucket)."
+      },
+      {
+        "q": "Wo werden meine Zugangstokens gespeichert?",
+        "a": "Im Schlüsselbund deines Betriebssystems: macOS Keychain, Windows Credential Manager oder Secret Service unter Linux. Recrest schreibt sie nie in eine Einstellungsdatei."
+      },
+      {
+        "q": "Welche Betriebssysteme werden unterstützt?",
+        "a": "macOS 11 oder neuer (Apple Silicon und Intel), Windows 10 und 11 (x64 und ARM64) sowie Linux auf x64 als .deb- oder .rpm-Paket oder aus dem AUR."
+      },
+      {
+        "q": "Wie viel Speicher und Arbeitsspeicher braucht Recrest?",
+        "a": "Sehr wenig. Recrest ist mit Rust und Tauri statt Electron gebaut: Das App-Bundle ist etwa 12 MB groß und braucht im Leerlauf weniger als 80 MB RAM."
+      },
+      {
+        "q": "Ersetzt Recrest meinen Git-Client?",
+        "a": "Nicht ganz. Recrest ist für den Überblick über viele Repositories und für alltägliche Aktionen wie Stagen, Committen, Stashen, Fetchen und Pullen gebaut. Für tiefere Arbeit an der Historie wie interaktive Rebases nutzt du weiter die Git-CLI oder deinen gewohnten Git-Client."
+      },
+      {
+        "q": "Warum warnt mein Betriebssystem bei der Installation?",
+        "a": "Die Installer sind noch nicht code-signiert, weil die Signaturprogramme von Apple und Microsoft Geld kosten, das das Open-Source-Projekt nicht hat. Die Builds entstehen direkt aus dem getaggten Quellcode auf GitHub Actions; die Download-Seite erklärt die Schritte für den ersten Start auf jeder Plattform."
+      }
+    ]
   },
   "contribute": {
     "eyebrow": "Open Source",
@@ -143,10 +244,12 @@
       "issues": "Issues",
       "discussions": "Diskussionen",
       "license": "Lizenz (MIT)",
-      "credits": "Mitwirkende"
+      "credits": "Mitwirkende",
+      "faq": "FAQ"
     },
     "copyright": "© {{year}} Recrest · Unter MIT veröffentlicht · v{{version}}",
-    "language": "Sprache"
+    "language": "Sprache",
+    "madeBy": "Ein Produkt von <1>{{company}}</1>."
   },
   "a11y": {
     "skipToContent": "Zum Hauptinhalt springen",
@@ -266,5 +369,10 @@
       "feedbackBody": "Wenn du auf dieser Website oder in der Desktop-Anwendung auf Barrieren stößt, melde dich gerne unter <1>{{email}}</1>. Wir antworten so schnell wie möglich.",
       "created": "Diese Erklärung zur Barrierefreiheit wurde am {{date}} erstellt und zuletzt überprüft."
     }
+  },
+  "notFound": {
+    "title": "Seite nicht gefunden",
+    "body": "Die gesuchte Seite existiert nicht oder ist umgezogen.",
+    "cta": "Zur Startseite"
   }
 }

@@ -1,28 +1,30 @@
 import { useEffect, useRef, useState } from "react";
 
-import ReactCountryFlag from "react-country-flag";
 import { useTranslation } from "react-i18next";
 
-import { LOCALE_STORAGE_KEY, type Locale, SUPPORTED_LOCALES } from "../i18n";
+import { LOCALE_META, LOCALE_STORAGE_KEY, type Locale, SUPPORTED_LOCALES } from "../i18n/locales";
+import { useLocale } from "../i18n/react";
+import { switchLocalePath } from "../lib/routes";
 import { ChevronDownIcon } from "./icons";
+import { Flag } from "./icons/Flag";
 
 type LocaleMeta = {
   code: Locale;
-  countryCode: string;
   label: string;
 };
 
-const LOCALES: LocaleMeta[] = [
-  { code: "en", countryCode: "US", label: "English" },
-  { code: "de", countryCode: "DE", label: "Deutsch" },
-];
+const LOCALES: LocaleMeta[] = SUPPORTED_LOCALES.map((code) => ({
+  code,
+  label: LOCALE_META[code].label,
+}));
 
 export function LanguageSwitcher() {
-  const { i18n, t } = useTranslation();
+  const { t } = useTranslation();
+  const locale = useLocale();
   const [open, setOpen] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
 
-  const current = LOCALES.find((l) => i18n.resolvedLanguage?.startsWith(l.code)) ?? LOCALES[0]!;
+  const current = LOCALES.find((l) => l.code === locale) ?? LOCALES[0]!;
 
   useEffect(() => {
     if (!open) return;
@@ -40,10 +42,19 @@ export function LanguageSwitcher() {
     };
   }, [open]);
 
+  // Each language is its own URL (`/` vs `/de/`), so switching navigates to the
+  // same page in the other locale. The explicit choice is remembered so the
+  // first-visit redirect in the head script never overrides it.
   const select = (code: Locale) => {
-    void i18n.changeLanguage(code);
-    localStorage.setItem(LOCALE_STORAGE_KEY, code);
     setOpen(false);
+    try {
+      localStorage.setItem(LOCALE_STORAGE_KEY, code);
+    } catch {
+      // Storage blocked — the URL still carries the language.
+    }
+    if (code === locale) return;
+    const { pathname, search, hash } = window.location;
+    window.location.assign(`${switchLocalePath(pathname, code)}${search}${hash}`);
   };
 
   return (
@@ -56,12 +67,7 @@ export function LanguageSwitcher() {
         aria-label={t("footer.language")}
         onClick={() => setOpen((o) => !o)}
       >
-        <ReactCountryFlag
-          countryCode={current.countryCode}
-          svg
-          style={{ width: 18, height: 14, borderRadius: 2 }}
-          aria-hidden
-        />
+        <Flag locale={current.code} />
         <span className="lang-label">{current.label}</span>
         <ChevronDownIcon
           style={{
@@ -84,12 +90,7 @@ export function LanguageSwitcher() {
                   className={`lang-option${active ? " active" : ""}`}
                   onClick={() => select(locale.code)}
                 >
-                  <ReactCountryFlag
-                    countryCode={locale.countryCode}
-                    svg
-                    style={{ width: 18, height: 14, borderRadius: 2 }}
-                    aria-hidden
-                  />
+                  <Flag locale={locale.code} />
                   <span>{locale.label}</span>
                   <span className="lang-code">{locale.code.toUpperCase()}</span>
                 </button>
@@ -101,5 +102,3 @@ export function LanguageSwitcher() {
     </div>
   );
 }
-
-export { SUPPORTED_LOCALES };

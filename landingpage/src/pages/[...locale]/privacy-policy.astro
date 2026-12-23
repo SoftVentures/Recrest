@@ -1,0 +1,29 @@
+---
+import { LegalLayout, PrivacyPolicy } from "../../components/entries";
+import { getI18n } from "../../i18n";
+import type { Locale } from "../../i18n/locales";
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import { readImprint } from "../../lib/imprint";
+import { localeStaticPaths } from "../../lib/routes";
+
+export const getStaticPaths = localeStaticPaths;
+
+const { locale } = Astro.props as { locale: Locale };
+const t = getI18n(locale).t;
+---
+
+<BaseLayout
+  locale={locale}
+  page="privacy-policy"
+  title={t("meta.privacyPolicy.title")}
+  description={t("meta.privacyPolicy.description")}
+  seo={{
+    productDescription: t("meta.home.description"),
+    homeName: "Recrest",
+    breadcrumbName: t("legal.nav.privacyPolicy"),
+  }}
+>
+  <LegalLayout locale={locale} current="privacy-policy">
+    <PrivacyPolicy locale={locale} result={readImprint()} />
+  </LegalLayout>
+</BaseLayout>

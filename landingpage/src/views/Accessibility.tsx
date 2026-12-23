@@ -1,12 +1,18 @@
 import { Trans, useTranslation } from "react-i18next";
 
-import { loadImprint } from "@recrest/shared";
+import type { ImprintLoadResult } from "@recrest/shared";
 
+import { useLocale } from "../i18n/react";
 import { LEGAL_LAST_REVIEWED, formatLegalDate } from "../lib/legal";
 
-export function Accessibility() {
-  const { t, i18n } = useTranslation();
-  const result = loadImprint(import.meta.env as unknown as Record<string, string | undefined>);
+type Props = {
+  /** Build-time imprint data (see `lib/imprint.ts`). */
+  result: ImprintLoadResult;
+};
+
+export function Accessibility({ result }: Props) {
+  const { t } = useTranslation();
+  const locale = useLocale();
   const email = result.ok ? result.imprint.email : "accessibility@example.com";
 
   return (
@@ -73,7 +79,7 @@ export function Accessibility() {
 
       <p className="legal-updated">
         {t("legal.accessibility.created", {
-          date: formatLegalDate(LEGAL_LAST_REVIEWED, i18n.language),
+          date: formatLegalDate(LEGAL_LAST_REVIEWED, locale),
         })}
       </p>
     </>

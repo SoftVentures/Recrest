@@ -1,0 +1,40 @@
+---
+import { Contribute, Faq, Features, Hero, Privacy } from "../../components/entries";
+import { HeroDemo, ScrollToTop } from "../../components/islands";
+import { getI18n } from "../../i18n";
+import type { Locale } from "../../i18n/locales";
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import { getFaq } from "../../lib/faq";
+import { localeStaticPaths } from "../../lib/routes";
+
+export const getStaticPaths = localeStaticPaths;
+
+const { locale } = Astro.props as { locale: Locale };
+const t = getI18n(locale).t;
+const description = t("meta.home.description");
+const featureKeys = ["repos", "prs", "ci", "git", "activity", "keyboard"] as const;
+---
+
+<BaseLayout
+  locale={locale}
+  page="home"
+  title={t("meta.home.title")}
+  description={description}
+  seo={{
+    productDescription: description,
+    homeName: "Recrest",
+    faq: getFaq(locale),
+    features: featureKeys.map((key) => t(`features.items.${key}.title`)),
+  }}
+>
+  <main id="main">
+    <Hero locale={locale}>
+      <HeroDemo slot="demo" client:load locale={locale} />
+    </Hero>
+    <Features locale={locale} />
+    <Privacy locale={locale} />
+    <Faq locale={locale} />
+    <Contribute locale={locale} />
+  </main>
+  <ScrollToTop client:idle locale={locale} />
+</BaseLayout>

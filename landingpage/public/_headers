@@ -1,0 +1,17 @@
+# Response headers for Cloudflare Workers static assets (wrangler.jsonc).
+# https://developers.cloudflare.com/workers/static-assets/headers/
+# X-Frame-Options SAMEORIGIN: the live demo is only ever framed by the
+# landingpage itself (same origin).
+
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  Strict-Transport-Security: max-age=31536000
+  Permissions-Policy: camera=(), microphone=(), geolocation=()
+  X-Frame-Options: SAMEORIGIN
+
+# Content-hashed build output — safe to cache forever.
+/_astro/*
+  Cache-Control: public, max-age=31536000, immutable
+/demo/assets/*
+  Cache-Control: public, max-age=31536000, immutable

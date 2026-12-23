@@ -25,11 +25,15 @@ export const RELEASES_LATEST_URL = `${REPO_URL}/releases/latest`;
  *  release PR at the one moment nobody wants a red gate. */
 export const EXPECTED_APP_VERSION = "0.13.4"; // x-release-please-version
 
-/** Hash route of the landing page's download view (`useDownloadRoute`). The
- *  hero and nav CTAs both point at it instead of linking a release asset
- *  directly, so the OS/arch choice happens on a page that can explain the
- *  unsigned-build caveat. */
-export const DOWNLOAD_ROUTE_HASH = "#/download";
+/** Path of the landing page's download page (EN). The hero and nav CTAs both
+ *  point at it instead of linking a release asset directly, so the OS/arch
+ *  choice happens on a page that can explain the unsigned-build caveat. */
+export const DOWNLOAD_PATH = "/download/";
+
+/** The old single-page app's hash route for the download view. Still linked
+ *  from release notes and the GitHub Pages redirect stub, so the home page
+ *  forwards it to `DOWNLOAD_PATH`. */
+export const LEGACY_DOWNLOAD_HASH = "#/download";
 
 /** The human-facing release assets, per OS, in the order the download cards
  *  render them. **Deliberately hard-coded rather than imported from
