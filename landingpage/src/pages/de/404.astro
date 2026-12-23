@@ -1,0 +1,8 @@
+---
+import NotFound from "../../layouts/NotFound.astro";
+
+// Astro writes this as `de/404/index.html`; integrations/postbuild.mjs
+// moves it to `de/404.html`, where Cloudflare looks for it.
+---
+
+<NotFound locale="de" />

@@ -40,6 +40,7 @@ export function organization(): JsonLd {
     "@id": ORGANIZATION_ID,
     name: ORGANIZATION.name,
     url: ORGANIZATION.url,
+    logo: ORGANIZATION.logo,
     sameAs: [ORGANIZATION.github],
   };
 }
@@ -115,10 +116,11 @@ function breadcrumb(seo: PageSeo, url: string): JsonLd {
   };
 }
 
-function faqPage(items: FaqItem[], url: string): JsonLd {
+function faqPage(items: FaqItem[], url: string, locale: Locale): JsonLd {
   return {
     "@type": "FAQPage",
     "@id": `${url}#faq`,
+    inLanguage: locale,
     mainEntity: items.map((item) => ({
       "@type": "Question",
       name: item.q,
@@ -137,7 +139,7 @@ export function buildJsonLd(seo: PageSeo): JsonLd {
     webPage(seo, url),
   ];
   if (seo.page !== "home") graph.push(breadcrumb(seo, url));
-  if (seo.faq && seo.faq.length > 0) graph.push(faqPage(seo.faq, url));
+  if (seo.faq && seo.faq.length > 0) graph.push(faqPage(seo.faq, url, seo.locale));
   return { "@context": "https://schema.org", "@graph": graph };
 }
 

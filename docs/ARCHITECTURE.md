@@ -15,7 +15,7 @@ recrest/
 │   ├── src/             React/TS code (Vite)
 │   └── src-tauri/       Rust backend (cargo)
 ├── shared/              @recrest/shared      constants, types, pure utils
-├── landingpage/         @recrest/landingpage marketing site (Vite → GitHub Pages)
+├── landingpage/         @recrest/landingpage marketing site (Astro → Cloudflare)
 └── tests/               @recrest/tests       Playwright E2E
 ```
 

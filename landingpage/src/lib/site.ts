@@ -5,6 +5,7 @@ export const SITE_URL = "https://recrest.soft-ventures.com";
 export const ORGANIZATION = {
   name: "SoftVentures",
   url: "https://soft-ventures.com",
+  logo: "https://soft-ventures.com/icon-512.png",
   github: "https://github.com/SoftVentures",
 } as const;
 

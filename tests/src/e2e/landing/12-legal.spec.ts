@@ -66,11 +66,11 @@ test.describe("landing / legal — English", () => {
     await expect(page.getByRole("heading", { level: 1, name: "Privacy policy" })).toBeVisible();
   });
 
-  test("imprint loader: test-data .env is rendered", async ({ page }) => {
+  test("imprint shows the data from LEGAL_DATA_URL", async ({ page }) => {
     await page.goto("/imprint/");
     const address = page.locator(".legal-address").first();
     await expect(address).toBeVisible();
-    // Test values from landingpage/.env — swapped for real secrets in CI deploy.
+    // Values from src/fixtures/legal.json, set in playwright.config.ts.
     await expect(address).toContainText("Recrest Test Deployment");
     await expect(address).toContainText("10115");
     await expect(address).toContainText("Berlin");

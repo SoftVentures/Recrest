@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "company": { "name": "Recrest Test Deployment" },
+  "address": {
+    "street": "Teststraße 42",
+    "postalCode": "10115",
+    "city": "Berlin",
+    "country": { "de": "Deutschland", "en": "Germany" }
+  },
+  "contact": { "email": "legal@example.com", "phone": "+49 30 0000000" },
+  "contentResponsible": { "name": "Max Mustermann" }
+}

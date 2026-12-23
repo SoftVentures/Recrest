@@ -3,6 +3,7 @@ import { LegalLayout, PrivacyPolicy } from "../../components/entries";
 import { getI18n } from "../../i18n";
 import type { Locale } from "../../i18n/locales";
 import BaseLayout from "../../layouts/BaseLayout.astro";
+import { ANALYTICS_TOKEN } from "../../lib/analytics";
 import { readImprint } from "../../lib/imprint";
 import { localeStaticPaths } from "../../lib/routes";
 
@@ -24,6 +25,48 @@ const t = getI18n(locale).t;
   }}
 >
   <LegalLayout locale={locale} current="privacy-policy">
-    <PrivacyPolicy locale={locale} result={await readImprint(locale)} />
+    <PrivacyPolicy
+      locale={locale}
+      result={await readImprint(locale)}
+      analytics={ANALYTICS_TOKEN !== null}
+    />
   </LegalLayout>
 </BaseLayout>
+
+<script>
+  import { ANALYTICS_OPT_OUT_KEY } from "../../i18n/locales";
+
+  // Objection to web analytics (Art. 21 GDPR). Only the decision itself is
+  // stored; the loader in BaseLayout checks it before contacting Cloudflare.
+  const root = document.querySelector<HTMLElement>("[data-analytics-optout]");
+  const status = root?.querySelector("p");
+  const button = root?.querySelector("button");
+
+  function render() {
+    if (!root || !status || !button) return;
+    const { textOn, textOff, textBlocked, labelObject, labelAllow } = root.dataset;
+    try {
+      const optedOut = localStorage.getItem(ANALYTICS_OPT_OUT_KEY) === "1";
+      status.textContent = (optedOut ? textOff : textOn) ?? "";
+      button.textContent = (optedOut ? labelAllow : labelObject) ?? "";
+      button.hidden = false;
+    } catch {
+      status.textContent = textBlocked ?? "";
+      button.hidden = true;
+    }
+  }
+
+  button?.addEventListener("click", () => {
+    try {
+      if (localStorage.getItem(ANALYTICS_OPT_OUT_KEY) === "1") {
+        localStorage.removeItem(ANALYTICS_OPT_OUT_KEY);
+      } else {
+        localStorage.setItem(ANALYTICS_OPT_OUT_KEY, "1");
+      }
+    } catch {
+      // Storage blocked: render() explains how to object instead.
+    }
+    render();
+  });
+  render();
+</script>

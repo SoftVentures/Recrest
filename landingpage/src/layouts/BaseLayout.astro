@@ -1,6 +1,7 @@
 ---
 // Self-hosted fonts (weight axis only). Served from our own origin so no
 // visitor IP is sent to Google's font CDN — see the privacy policy.
+import interLatin from "@fontsource-variable/inter/files/inter-latin-wght-normal.woff2?url";
 import "@fontsource-variable/inter/wght.css";
 import "@fontsource-variable/jetbrains-mono/wght.css";
 
@@ -15,6 +16,7 @@ import {
   SUPPORTED_LOCALES,
   THEME_STORAGE_KEY,
 } from "../i18n/locales";
+import { ANALYTICS_SCRIPT, ANALYTICS_TOKEN } from "../lib/analytics";
 import { type PageId, pagePath } from "../lib/routes";
 import { type PageSeo, buildJsonLd, serializeJsonLd } from "../lib/seo";
 import { OG_IMAGE, absoluteUrl } from "../lib/site";
@@ -76,7 +78,16 @@ const bootConfig = {
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title}</title>
     <meta name="description" content={description} />
-    {noindex && <meta name="robots" content="noindex" />}
+    <meta
+      name="robots"
+      content={
+        noindex
+          ? "noindex, follow"
+          : "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1"
+      }
+    />
+    {/* The hero headline is the largest paint and uses this font. */}
+    <link rel="preload" href={interLatin} as="font" type="font/woff2" crossorigin />
     {canonical && <link rel="canonical" href={canonical} />}
     {alternates.map((alt) => (
       <link rel="alternate" hreflang={alt.hreflang} href={alt.href} />
@@ -94,8 +105,11 @@ const bootConfig = {
     <meta name="color-scheme" content="light dark" />
     <meta name="author" content="SoftVentures" />
     <link rel="icon" type="image/svg+xml" href="/assets/recrest-icon-light.svg" />
+    <link rel="icon" type="image/png" sizes="48x48" href="/favicon-48.png" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
-    <link rel="sitemap" href="/sitemap-index.xml" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <link rel="sitemap" type="application/xml" href="/sitemap.xml" />
+    <link rel="alternate" type="text/plain" title="LLM summary" href="/llms.txt" />
 
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Recrest" />
@@ -103,6 +117,7 @@ const bootConfig = {
     <meta property="og:description" content={description} />
     {canonical && <meta property="og:url" content={canonical} />}
     <meta property="og:image" content={ogImage} />
+    <meta property="og:image:type" content="image/jpeg" />
     <meta property="og:image:width" content={String(OG_IMAGE.width)} />
     <meta property="og:image:height" content={String(OG_IMAGE.height)} />
     <meta property="og:image:alt" content={t("hero.titleLine1") + " " + t("hero.titleLine2")} />
@@ -114,6 +129,7 @@ const bootConfig = {
     <meta name="twitter:title" content={title} />
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={ogImage} />
+    <meta name="twitter:image:alt" content={t("hero.titleLine1") + " " + t("hero.titleLine2")} />
 
     {jsonLd && <script type="application/ld+json" set:html={jsonLd} />}
 
@@ -173,6 +189,10 @@ const bootConfig = {
     <Footer locale={locale}>
       <LanguageSwitcher slot="languageSwitcher" client:idle locale={locale} />
     </Footer>
+
+    {ANALYTICS_TOKEN && (
+      <script is:inline data-cf-token={ANALYTICS_TOKEN} set:html={ANALYTICS_SCRIPT} />
+    )}
 
     <script>
       import { THEME_STORAGE_KEY } from "../i18n/locales";

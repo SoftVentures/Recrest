@@ -271,12 +271,15 @@ Actions deploy job.
   Cloudflare dashboard (Workers & Pages → recrest → Deployments). Nothing is
   pushed when a release is published, so Cloudflare would not rebuild on its
   own, and the build of the version-bump commit was rejected by the guard.
-- No build variables are needed. Node and yarn versions come from `.nvmrc` and
+- One optional build variable: `CLOUDFLARE_WEB_ANALYTICS_TOKEN`, the site token
+  from Cloudflare → Web Analytics. It turns on the cookieless analytics and the
+  matching privacy-policy section (with the opt-out); without it the site ships
+  neither. Node and yarn versions come from `.nvmrc` and
   `packageManager`, and the Impressum data from
   https://soft-ventures.com/legal/v1.json, which the company site generates. If
   that file is unreachable or incomplete, the build fails and the deployed page
   stays live. After changing the data there, retry the latest `main` build here.
-  Setting `VITE_IMPRINT_*` (see `.env.example`) overrides the file.
+  `LEGAL_DATA_URL` (see `.env.example`) points the build at another file.
 - `.github/workflows/redirect-github-pages.yml` replaces the old GitHub Pages
   site with a redirect stub to the new domain, once the new domain answers.
 
