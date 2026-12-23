@@ -23,7 +23,7 @@ export function inlineScriptHashes(documents) {
   const hashes = new Set();
   for (const html of documents) {
     for (const [, attributes = "", code = ""] of html.matchAll(
-      /<script\b([^>]*)>([\s\S]*?)<\/script>/g,
+      /<script\b([^>]*)>([\s\S]*?)<\/script[^>]*>/gi,
     )) {
       if (/\bsrc=|application\/ld\+json/.test(attributes)) continue;
       hashes.add(`'sha256-${createHash("sha256").update(code, "utf8").digest("base64")}'`);
