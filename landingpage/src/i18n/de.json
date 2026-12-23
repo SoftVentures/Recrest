@@ -321,6 +321,13 @@
       "missing": {
         "title": "Impressum nicht konfiguriert",
         "body": "Für dieses Deployment wurde kein Impressum hinterlegt. Bitte folgende Umgebungsvariablen zur Build-Zeit setzen: {{keys}}."
+      },
+      "owner": "Inhaber: {{name}}",
+      "details": {
+        "legalForm": "Rechtsform",
+        "register": "Registereintrag",
+        "vatId": "Umsatzsteuer-ID (§ 27a UStG)",
+        "businessId": "Wirtschafts-ID (§ 139c AO)"
       }
     },
     "privacy": {

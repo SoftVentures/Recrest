@@ -24,6 +24,6 @@ const t = getI18n(locale).t;
   }}
 >
   <LegalLayout locale={locale} current="imprint">
-    <Imprint locale={locale} result={readImprint()} />
+    <Imprint locale={locale} result={await readImprint(locale)} />
   </LegalLayout>
 </BaseLayout>

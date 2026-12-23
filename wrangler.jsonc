@@ -5,7 +5,7 @@
 // the dashboard (Workers & Pages → recrest → Settings → Build):
 //   build command   yarn build:cloudflare   (download guard, landingpage, demo)
 //   deploy command  npx wrangler deploy     (production branch: main)
-//   build variables VITE_IMPRINT_*          (see docs/RELEASE.md)
+//   build variables none                    (the imprint comes from soft-ventures.com)
 // Every other branch only gets `wrangler versions upload`, never deployed.
 //
 // `custom_domain: true` makes wrangler attach the hostname to this Worker and
