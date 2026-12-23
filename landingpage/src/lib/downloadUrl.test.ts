@@ -10,10 +10,16 @@ const files = (channels: DownloadChannel[]): FileChannel[] =>
   channels.filter((c): c is FileChannel => c.kind === "file");
 
 describe("buildDownloadUrl", () => {
-  it("constructs the releases/latest/download URL", () => {
-    expect(buildDownloadUrl(REPO, "recrest-v0.4.2-mac-arm64.dmg")).toBe(
-      "https://github.com/SoftVentures/Recrest/releases/latest/download/recrest-v0.4.2-mac-arm64.dmg",
+  it("pins the URL to the release tag of the built version", () => {
+    expect(buildDownloadUrl(REPO, VERSION, "recrest-v0.4.2-mac-arm64.dmg")).toBe(
+      "https://github.com/SoftVentures/Recrest/releases/download/v0.4.2/recrest-v0.4.2-mac-arm64.dmg",
     );
+  });
+
+  it("never resolves through /releases/latest", () => {
+    // `latest` moves on with the next release while the filename keeps the
+    // old version, so a cached or not-yet-redeployed page would 404.
+    expect(buildDownloadUrl(REPO, VERSION, "x.dmg")).not.toContain("/latest/");
   });
 });
 

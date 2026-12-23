@@ -41,11 +41,18 @@ export type ExternalChannel = {
 export type DownloadChannel = FileChannel | CommandChannel | ExternalChannel;
 
 /**
- * Build the GitHub Releases download URL for a given filename.
- * `repoUrl` is the __REPO_URL__ define; `version` is __APP_VERSION__ (no leading "v").
+ * Build the GitHub Releases download URL for a given filename, pinned to the
+ * release tag the page was built from. `repoUrl` is the __REPO_URL__ define;
+ * `version` is __APP_VERSION__ (no leading "v").
+ *
+ * Deliberately not `/releases/latest/download/…`: the filenames carry the
+ * version, so the moment a newer release is published, every page still built
+ * for the old one (the live deploy until it rebuilds, any cached HTML) would
+ * point `latest` at a file that release does not have. A tag-pinned URL stays
+ * valid for as long as the release exists.
  */
-export function buildDownloadUrl(repoUrl: string, filename: string): string {
-  return `${repoUrl}/releases/latest/download/${filename}`;
+export function buildDownloadUrl(repoUrl: string, version: string, filename: string): string {
+  return `${repoUrl}/releases/download/v${version}/${filename}`;
 }
 
 /**
