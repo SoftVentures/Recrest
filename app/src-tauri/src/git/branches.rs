@@ -55,15 +55,17 @@ pub fn list_branches(path: &Path) -> Result<Vec<BranchInfo>, git2::Error> {
     // Local branches first.
     for entry in repo.branches(Some(BranchType::Local))? {
         let (branch, _) = entry?;
-        let name = match branch.name()? {
-            Some(n) => n.to_string(),
-            None => continue,
+        // git2 0.22 reports a non-UTF-8 branch name as an error (it used to
+        // be `Ok(None)`); such a branch is skipped, as before.
+        let name = match branch.name() {
+            Ok(n) => n.to_string(),
+            Err(_) => continue,
         };
 
         let upstream = branch.upstream().ok();
         let upstream_short = upstream
             .as_ref()
-            .and_then(|u| u.name().ok().flatten().map(|s| s.to_string()));
+            .and_then(|u| u.name().ok().map(|s| s.to_string()));
 
         let local_oid = branch.get().target();
         let upstream_oid = upstream.as_ref().and_then(|u| u.get().target());
@@ -101,9 +103,9 @@ pub fn list_branches(path: &Path) -> Result<Vec<BranchInfo>, git2::Error> {
     // skip `HEAD` pseudo-refs like `origin/HEAD`.
     for entry in repo.branches(Some(BranchType::Remote))? {
         let (branch, _) = entry?;
-        let full_name = match branch.name()? {
-            Some(n) => n.to_string(),
-            None => continue,
+        let full_name = match branch.name() {
+            Ok(n) => n.to_string(),
+            Err(_) => continue,
         };
         if full_name.ends_with("/HEAD") {
             continue;
