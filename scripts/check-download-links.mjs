@@ -6,7 +6,7 @@
  * `landingpage/src/lib/downloadUrl.ts` builds
  * `<repo>/releases/latest/download/recrest-v<version>-<platform>.<ext>`, where
  * `<version>` is the root package.json version frozen in at BUILD time by the
- * `__APP_VERSION__` define (`landingpage/vite.config.ts`). `/releases/latest/`
+ * `__APP_VERSION__` define (`landingpage/astro.config.mjs`). `/releases/latest/`
  * however resolves at CLICK time, against whatever release is published then —
  * drafts and prereleases excluded. The two agree only while the newest
  * published release is exactly `v<package.json version>`.
@@ -23,7 +23,7 @@
  * This script is the half of that assertion the browser can never make: it asks
  * GitHub whether the files exist. It runs in CI only — a runtime lookup from the
  * visitor's browser would send every visitor's IP to GitHub, which is exactly
- * what `landingpage/index.html` promises does not happen.
+ * what the landing page's privacy section promises does not happen.
  *
  * It checks three things:
  *   1. the two hard-coded asset catalogues agree — the one the page renders

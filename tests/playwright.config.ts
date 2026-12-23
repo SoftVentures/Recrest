@@ -138,7 +138,10 @@ export default defineConfig({
       stderr: "pipe",
     },
     {
-      command: "yarn dev:landingpage",
+      // `--ignore-lock` keeps Astro in the foreground: when it detects an AI
+      // coding agent in the environment it otherwise detaches into a
+      // background server and exits, which Playwright reads as a crash.
+      command: "yarn dev:landingpage --ignore-lock",
       cwd: "..",
       url: LANDING_URL,
       reuseExistingServer: !process.env.CI,

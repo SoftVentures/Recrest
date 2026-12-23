@@ -2,9 +2,10 @@ import type { Page } from "@playwright/test";
 
 import { expect, test } from "../../fixtures/landing.fixture.js";
 import {
-  DOWNLOAD_ROUTE_HASH,
+  DOWNLOAD_PATH,
   EXPECTED_AUR_COMMAND,
   EXPECTED_DOWNLOAD_ASSETS,
+  LEGACY_DOWNLOAD_HASH,
   expectedAssetUrl,
 } from "../../helpers/constants.js";
 import { LANDING_COPY } from "../../helpers/selectors.js";
@@ -64,14 +65,14 @@ for (const os of CASES) {
       // asset per UA, it routes everyone to the page that also carries the
       // unsigned-build warning and the per-platform first-run steps.
       await expect(cta).toHaveText(LANDING_COPY.en.hero.downloadFallback);
-      await expect(cta).toHaveAttribute("href", DOWNLOAD_ROUTE_HASH);
+      await expect(cta).toHaveAttribute("href", DOWNLOAD_PATH);
 
       await cta.click();
       await expect(page.locator(".download-card")).toHaveCount(CARD_ORDER.length);
     });
 
     test("OS detection highlights exactly the matching card", async ({ page }) => {
-      await page.goto(`/${DOWNLOAD_ROUTE_HASH}`);
+      await page.goto(DOWNLOAD_PATH);
       await expect(page.locator(".download-card")).toHaveCount(CARD_ORDER.length);
       // `useOsDetect` seeds "unknown" and resolves in an effect, so the
       // highlight only lands after hydration. The unknown case asserts an
@@ -97,7 +98,7 @@ for (const os of CASES) {
 test.describe("landing / download — release assets", () => {
   for (const os of CARD_ORDER) {
     test(`the ${os} card links the assets that actually exist on the release`, async ({ page }) => {
-      await page.goto(`/${DOWNLOAD_ROUTE_HASH}`);
+      await page.goto(DOWNLOAD_PATH);
       // `a[download]`: only release assets, not other anchors in the card.
       const links = cardFor(page, os).locator(".download-card__links a[download]");
       const expected = EXPECTED_DOWNLOAD_ASSETS[os];
@@ -112,9 +113,17 @@ test.describe("landing / download — release assets", () => {
   }
 });
 
+test.describe("landing / download — old SPA link", () => {
+  test("`/#/download` forwards to the download page", async ({ page }) => {
+    await page.goto(`/${LEGACY_DOWNLOAD_HASH}`);
+    await expect(page).toHaveURL(new RegExp(`${DOWNLOAD_PATH}$`));
+    await expect(page.locator(".download-card")).toHaveCount(CARD_ORDER.length);
+  });
+});
+
 test.describe("landing / download — package-manager channels", () => {
   test("the Linux card offers the AUR package as a command, not a download", async ({ page }) => {
-    await page.goto(`/${DOWNLOAD_ROUTE_HASH}`);
+    await page.goto(DOWNLOAD_PATH);
     const card = cardFor(page, "linux");
 
     await expect(card.locator(".download-card__cmd-text")).toHaveText(EXPECTED_AUR_COMMAND);
@@ -123,14 +132,14 @@ test.describe("landing / download — package-manager channels", () => {
 
   test("no card links Flathub", async ({ page }) => {
     // Flathub rejected the submission; a link there would 404.
-    await page.goto(`/${DOWNLOAD_ROUTE_HASH}`);
+    await page.goto(DOWNLOAD_PATH);
     await expect(page.locator('a[href*="flathub.org"]')).toHaveCount(0);
   });
 
   test("no card links an AppImage", async ({ page }) => {
     // Plan 11 dropped it; the release workflow no longer builds one, so any
     // surviving link is a guaranteed 404 for the visitor.
-    await page.goto(`/${DOWNLOAD_ROUTE_HASH}`);
+    await page.goto(DOWNLOAD_PATH);
     await expect(page.locator('a[href$=".AppImage"]')).toHaveCount(0);
   });
 });

@@ -1,9 +1,10 @@
+import type { ReactNode } from "react";
+
 import { Trans, useTranslation } from "react-i18next";
 
 import { PROVIDER_WEB_URLS } from "@recrest/shared";
 
 import { DownloadButton } from "./DownloadButton";
-import { HeroDemo } from "./HeroDemo";
 import {
   BitbucketIcon,
   CheckSmallIcon,
@@ -13,7 +14,12 @@ import {
   LockIcon,
 } from "./icons";
 
-export function Hero() {
+type Props = {
+  /** The live-demo island, passed in by Astro as a named slot. */
+  demo?: ReactNode;
+};
+
+export function Hero({ demo }: Props) {
   const { t } = useTranslation();
 
   return (
@@ -123,7 +129,7 @@ export function Hero() {
         </div>
       </div>
 
-      <HeroDemo />
+      {demo}
     </header>
   );
 }

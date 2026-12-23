@@ -14,11 +14,12 @@
   "compatibility_date": "2026-11-01",
   "assets": {
     "directory": "./landingpage/dist",
-    // Unknown paths get the real 404 instead of the landingpage's index.html:
-    // a SPA fallback would answer `/demo/<route>` with the landingpage, not the
-    // demo app (accepted gap, see the "Landingpage live demo" section in
-    // CLAUDE.md).
-    "not_found_handling": "none",
+    // Unknown paths get the prerendered 404 page (dist/404.html) with a real
+    // 404 status. No SPA fallback: it would answer `/demo/<route>` with the
+    // landingpage, not the demo app (accepted gap, see the "Landingpage live
+    // demo" section in CLAUDE.md). `/download` → `/download/` redirects are
+    // the default `html_handling` (auto-trailing-slash).
+    "not_found_handling": "404-page",
   },
   "routes": [{ "pattern": "recrest.soft-ventures.com", "custom_domain": true }],
   "workers_dev": false,

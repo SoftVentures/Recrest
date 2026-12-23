@@ -1,0 +1,28 @@
+---
+import { getI18n } from "../i18n";
+import BaseLayout from "../layouts/BaseLayout.astro";
+import { pagePath } from "../lib/routes";
+
+// Served by Cloudflare for every unknown path (`not_found_handling: "404-page"`
+// in wrangler.jsonc). English only — there is no locale in an unknown URL.
+const locale = "en";
+const t = getI18n(locale).t;
+---
+
+<BaseLayout
+  locale={locale}
+  page={null}
+  title={t("meta.notFound.title")}
+  description={t("meta.notFound.description")}
+  noindex
+>
+  <main id="main" class="not-found">
+    <div class="wrap">
+      <h1>{t("notFound.title")}</h1>
+      <p>{t("notFound.body")}</p>
+      <a class="btn btn-primary" href={pagePath("home", locale)}>
+        {t("notFound.cta")}
+      </a>
+    </div>
+  </main>
+</BaseLayout>

@@ -1,0 +1,8 @@
+# Recrest — https://recrest.soft-ventures.com
+# Everything is open to search engines and AI crawlers alike; the live demo is
+# an app shell with sample data, not content, so it stays out of the index.
+User-agent: *
+Allow: /
+Disallow: /demo/
+
+Sitemap: https://recrest.soft-ventures.com/sitemap-index.xml

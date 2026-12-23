@@ -1,16 +1,23 @@
 import { useEffect, useState } from "react";
 
-import type { Theme } from "./useTheme";
+export type Theme = "light" | "dark";
 
-function current(): Theme {
+/** Theme the inline head script stamped on <html> (`light` on the server). */
+export function readDocumentTheme(): Theme {
+  if (typeof document === "undefined") return "light";
   return document.documentElement.getAttribute("data-theme") === "dark" ? "dark" : "light";
 }
 
-/** Live view of the `data-theme` attribute `useTheme` writes to `<html>`. */
+/**
+ * Live view of the `data-theme` attribute on <html> (written by the head
+ * script and `ThemeToggle`). Starts at `light` so the prerendered HTML and the
+ * first client render agree, then syncs to the real value after hydration.
+ */
 export function useDocumentTheme(): Theme {
-  const [theme, setTheme] = useState<Theme>(current);
+  const [theme, setTheme] = useState<Theme>("light");
   useEffect(() => {
-    const observer = new MutationObserver(() => setTheme(current()));
+    setTheme(readDocumentTheme());
+    const observer = new MutationObserver(() => setTheme(readDocumentTheme()));
     observer.observe(document.documentElement, {
       attributes: true,
       attributeFilter: ["data-theme"],

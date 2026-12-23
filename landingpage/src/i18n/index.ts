@@ -1,32 +1,31 @@
-import i18n from "i18next";
-import LanguageDetector from "i18next-browser-languagedetector";
-import { initReactI18next } from "react-i18next";
+import i18next, { type i18n as I18n } from "i18next";
 
 import de from "./de.json";
 import en from "./en.json";
+import type { Locale } from "./locales";
 
-export const SUPPORTED_LOCALES = ["en", "de"] as const;
-export type Locale = (typeof SUPPORTED_LOCALES)[number];
+export * from "./locales";
 
-export const LOCALE_STORAGE_KEY = "recrest-landing-locale";
+const instances = new Map<Locale, I18n>();
 
-void i18n
-  .use(LanguageDetector)
-  .use(initReactI18next)
-  .init({
-    resources: {
-      en: { translation: en },
-      de: { translation: de },
-    },
-    fallbackLng: "en",
-    supportedLngs: SUPPORTED_LOCALES,
-    nonExplicitSupportedLngs: true,
-    interpolation: { escapeValue: false },
-    detection: {
-      order: ["localStorage", "navigator"],
-      lookupLocalStorage: LOCALE_STORAGE_KEY,
-      caches: ["localStorage"],
-    },
-  });
-
-export default i18n;
+/**
+ * One fully initialised i18next instance per locale. The locale comes from the
+ * URL (`/` vs `/de/`), not from a detector, so every prerendered page and every
+ * island hydrated on it agree on the language without any runtime negotiation.
+ * Resources are bundled inline, so init is synchronous (`initAsync: false`).
+ */
+export function getI18n(locale: Locale): I18n {
+  let instance = instances.get(locale);
+  if (!instance) {
+    instance = i18next.createInstance();
+    void instance.init({
+      lng: locale,
+      fallbackLng: "en",
+      resources: { en: { translation: en }, de: { translation: de } },
+      interpolation: { escapeValue: false },
+      initAsync: false,
+    });
+    instances.set(locale, instance);
+  }
+  return instance;
+}

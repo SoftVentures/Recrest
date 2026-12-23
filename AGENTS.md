@@ -15,7 +15,7 @@ Everything is driven from the root via yarn workspaces. Never `cd` into a sub-pa
 - `yarn build` — production Tauri build.
 - `yarn dev:landingpage` / `yarn build:landingpage` / `yarn preview:landingpage` — marketing site (`landingpage/`), dev on port **4321**, preview on **4322**, served at the root of https://recrest.soft-ventures.com (Cloudflare Workers static assets, `wrangler.jsonc`).
 - `yarn build:demo` — builds the app as the public live demo (`vite build --mode demo`, seeded IPC stub kept in the bundle) into `landingpage/dist/demo/`. Must run **after** `build:landingpage` (which empties `dist/`).
-- `yarn test:ts` — typecheck all workspaces (`tsc --noEmit` in shared/tests, `tsc -b` in app/landingpage). This is the fast feedback loop.
+- `yarn test:ts` — typecheck all workspaces (`tsc --noEmit` in shared/tests, `tsc -b` in app, `astro check` in landingpage). This is the fast feedback loop.
 - `yarn typecheck` — alias for the same thing.
 - `yarn lint` — ESLint across all workspaces.
 - `yarn test` — vitest unit/component tests (shared + app only).
@@ -33,7 +33,7 @@ Port selection depends on mode: Tauri binds **1420** (hard-coded in `tauri.conf.
 - `shared/` (`@recrest/shared`) — constants, types, pure utils. Compiled to `dist/` and consumed as a normal npm dep. `postinstall` and `predev` build it automatically; `app/tsconfig.app.json` has it as a TS project reference so composite builds work.
 - `app/` (`@recrest/app`) — React 19 + Vite + MUI v9 + Emotion frontend, and the Rust Tauri backend in `app/src-tauri/`.
 - `tests/` (`@recrest/tests`) — Playwright E2E.
-- `landingpage/` (`@recrest/landingpage`) — marketing site (plain React + SCSS, **no MUI** by design), deployed to Cloudflare (`recrest.soft-ventures.com`) via `.github/workflows/deploy-landingpage.yml`.
+- `landingpage/` (`@recrest/landingpage`) — marketing site (Astro, statically prerendered per locale, with React islands + SCSS, **no MUI** by design), deployed to Cloudflare (`recrest.soft-ventures.com`) via `.github/workflows/deploy-landingpage.yml`.
 
 Do **not** add path aliases pointing `@recrest/shared` at the source files. `shared/` has `composite: true` and emits to `dist/`; the rest of the repo resolves it via `node_modules` (yarn symlink → shared's `package.json` main/types). Source imports would break `tsc -b`. For Vitest we instead use explicit `resolve.alias` in `app/vitest.config.ts`, because `vite-tsconfig-paths` would pick up the Solution `tsconfig.json` (which holds only references) and miss the app's real paths.
 
@@ -68,13 +68,24 @@ Rust commands are registered in `app/src-tauri/src/lib.rs::run()`. DTOs use `#[s
 
 `hooks/useDevice.ts` wraps `device-type-detection` via `useSyncExternalStore`. `AppShell`'s `useResponsiveSidebar` auto-collapses the sidebar on mobile/tablet viewports and restores the user's persisted preference on wider widths.
 
+### Landingpage (Astro)
+
+`landingpage/` is a static Astro site built for search and answer engines: every page ships as fully rendered HTML, and React hydrates only the interactive islands.
+
+- **Routes:** `src/pages/[...locale]/*.astro` prerenders each page once per locale. EN lives at the root and DE under `/de/`. `trailingSlash: "always"`, and the path helpers in `src/lib/routes.ts` are the only way to build an internal link. The old hash routes (`#/download`, `#/legal/*`) are forwarded by the inline boot script in `src/layouts/BaseLayout.astro`. The same script restores the stored theme before first paint and sends a first-time German visitor to `/de/`.
+- **i18n:** `getI18n(locale)` creates one i18next instance per locale, synchronously, so SSR never waits. Components are wrapped with `withI18n` and Astro passes only a `locale` prop. Static components are exported from `components/entries.tsx` and islands from `components/islands.tsx`. Astro named slots arrive as React props (`demo`, `grid`, `languageSwitcher`). `en.json` and `de.json` must keep identical keys, which `src/i18n/i18n.test.ts` enforces. Per-page `<title>`/description live under `meta.*`.
+- **SEO/AEO/GEO:** `BaseLayout.astro` emits canonical, hreflang (en/de/x-default), OG/Twitter tags and a JSON-LD `@graph` (`src/lib/seo.ts`). The graph links the `SoftwareApplication` to the SoftVentures `Organization` (`https://soft-ventures.com/#organization`), plus a `FAQPage` on home and a `BreadcrumbList` on subpages. `@astrojs/sitemap` writes the sitemap with hreflang alternates. `src/pages/llms.txt.ts` generates `/llms.txt` from the EN copy. The FAQ copy is the answer-engine surface, so keep it factual.
+- **Theme toggle:** handled by one delegated click listener on `[data-theme-toggle]` in `BaseLayout.astro`, not by React state, so it works before (and without) hydration.
+- **E2E:** Playwright starts the dev server with `astro dev --ignore-lock`. Astro 7 otherwise detaches into the background when it detects an AI agent, and Playwright reports "webServer exited early". `tests/src/fixtures/landing.fixture.ts` waits until no `astro-island[ssr]` is left before a test interacts with the page.
+- `@recrest/shared` declares `"sideEffects": false`. Without it the islands bundle drags in the ~150 KB language table.
+
 ### Landingpage live demo
 
 The landingpage hero embeds the **real web app** as an interactive, seeded live demo (plan: `docs/plans/06-landingpage-live-demo.md`) — there is no hand-built UI mock to keep in sync anymore.
 
 - `yarn build:demo` builds the app with `vite build --mode demo --base /demo/`; `MODE === "demo"` keeps the dev IPC stub + seed in the bundle. **Regular builds tree-shake all of it** — the gate in `app/src/main.tsx` must keep the literal `import.meta.env.MODE === "demo"` / `import.meta.env.DEV` expressions (never refactor them into runtime variables or helpers, that defeats Rollup DCE; `app/dist` must contain no `devStub` chunk).
 - `landingpage/src/components/HeroDemo.tsx` renders the demo in an iframe at a fixed 1280×800 virtual desktop, CSS-scaled to the frame (`useDemoScale`), behind a click-to-interact overlay. The OS-specific titlebar chrome is drawn by the landingpage; the app hides its own via `__RECREST_DEV_STUB__`.
-- Theme/locale follow the landingpage toggles: initial values via `?theme=`/`?lng=` query params (consumed by `app/src/lib/demo/demoBridge.ts`), live switches via `postMessage`. The message/param contract lives in `shared/src/constants/demo.ts` — change both sides together.
+- Theme/locale follow the landingpage: initial values via `?theme=`/`?lng=` query params (consumed by `app/src/lib/demo/demoBridge.ts`), live theme switches via `postMessage`. A language switch navigates to the other locale's page, which reloads the iframe with the new `?lng=`. The message/param contract lives in `shared/src/constants/demo.ts` — change both sides together.
 - The deploy workflow (GitHub Actions → `wrangler deploy`, never Cloudflare's own Git build) also runs when a release is published, and triggers on `app/**` and `shared/**` too, so the demo redeploys with every app change and cannot go stale. Demo sub-route hard refreshes 404 (static assets, no SPA fallback for `/demo/*`) — accepted.
 
 ## Conventions
