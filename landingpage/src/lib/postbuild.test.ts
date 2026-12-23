@@ -5,7 +5,7 @@ import { contentSecurityPolicy, inlineScriptHashes } from "../../integrations/po
 describe("content security policy", () => {
   it("hashes each inline script once and skips external scripts and JSON-LD", () => {
     const html =
-      '<script>alert(1)</script><script src="/a.js"></script>' +
+      '<script>alert(1)</script><SCRIPT>alert(1)</SCRIPT ><script src="/a.js"></script>' +
       '<script type="application/ld+json">{}</script>';
     expect(inlineScriptHashes([html, html])).toEqual([
       "'sha256-bhHHL3z2vDgxUt0W3dWQOrprscmda2Y5pLsLg4GF+pI='",
