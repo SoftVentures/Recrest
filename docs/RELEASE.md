@@ -272,8 +272,9 @@ Actions deploy job.
   pushed when a release is published, so Cloudflare would not rebuild on its
   own, and the build of the version-bump commit was rejected by the guard.
 - Build variables are set in the Cloudflare dashboard (Settings → Build →
-  Variables and secrets): `NODE_VERSION` (= `.nvmrc`), `YARN_VERSION`
-  (= `packageManager`), and the Impressum values `VITE_IMPRINT_*` as secrets.
+  Build variables and secrets): only the Impressum values `VITE_IMPRINT_*`. The
+  Node and yarn versions come from `.nvmrc` and `packageManager`; Cloudflare
+  reads both, so do not set them a second time there.
 - `.github/workflows/redirect-github-pages.yml` replaces the old GitHub Pages
   site with a redirect stub to the new domain, once the new domain answers.
 
