@@ -101,6 +101,7 @@ describe("pluginStub", () => {
   // -------------------------------------------------------------------------
   describe("plugin:window void mutations", () => {
     const voidCmds = [
+      "plugin:window|show",
       "plugin:window|minimize",
       "plugin:window|maximize",
       "plugin:window|unmaximize",

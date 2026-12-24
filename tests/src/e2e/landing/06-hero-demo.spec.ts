@@ -1,4 +1,4 @@
-import type { Page } from "@playwright/test";
+import type { Locator, Page } from "@playwright/test";
 
 import { DEMO_VIEWPORT, DemoBridgeMessageType, DemoQueryParam } from "@recrest/shared";
 
@@ -8,8 +8,8 @@ import { expect, test } from "../../fixtures/landing.fixture.js";
  * The hero embeds the **real web app** in an iframe (plan
  * `docs/plans/06-landingpage-live-demo.md`) — there is no hand-built DOM mock
  * left to assert against. Everything here therefore lives on the landingpage
- * side of the boundary: the frame, the click-to-interact overlay, and the
- * theme/locale contract from `shared/src/constants/demo.ts`. The demo's own
+ * side of the boundary: the frame, the still image that stands in until the
+ * visitor starts the demo, and the theme/locale contract from `shared/src/constants/demo.ts`. The demo's own
  * rendering is covered by the `app-*` projects; asserting into the iframe is
  * impossible anyway because it is served from a different origin.
  */
@@ -57,23 +57,53 @@ function readBridgeMessages(page: Page, globalName: string): Promise<BridgeMessa
   );
 }
 
-async function demoSrcParams(page: Page): Promise<URLSearchParams> {
-  // The src is set right after hydration (with the theme the head script
-  // resolved), not prerendered — wait for it.
+/** Click the overlay until the island has hydrated and the iframe appears. */
+async function startDemo(page: Page): Promise<Locator> {
   const iframe = page.locator("iframe.demo-live-frame");
-  await expect(iframe).toHaveAttribute("src", /\S/);
+  await expect(async () => {
+    if ((await iframe.count()) === 0) {
+      await page.locator("button.demo-live-overlay").click({ timeout: 1_000 });
+    }
+    await expect(iframe).toHaveCount(1, { timeout: 500 });
+  }).toPass();
+  return iframe;
+}
+
+async function demoSrcParams(page: Page): Promise<URLSearchParams> {
+  const iframe = await startDemo(page);
   const src = await iframe.getAttribute("src");
   expect(src, "demo iframe has a src").toBeTruthy();
   return new URL(src!, page.url()).searchParams;
 }
 
 test.describe("landing / hero demo", () => {
+  test("the page shows a still image and loads nothing of the demo", async ({ page }) => {
+    const demoRequests: string[] = [];
+    await page.goto("/");
+    const demoUrl = await page.locator(".demo-titlebar-open").getAttribute("href");
+    const { origin, pathname } = new URL(demoUrl!, page.url());
+    page.on("request", (request) => {
+      if (request.url().startsWith(origin + pathname)) demoRequests.push(request.url());
+    });
+    await page.reload({ waitUntil: "networkidle" });
+
+    // Exactly the image that matches the theme; the other one stays unloaded.
+    const light = page.locator(".demo-live-poster-light");
+    await light.scrollIntoViewIfNeeded();
+    await expect(light).toBeVisible();
+    await expect(page.locator(".demo-live-poster-dark")).toBeHidden();
+    await expect.poll(() => light.evaluate((el: HTMLImageElement) => el.naturalWidth)).not.toBe(0);
+
+    await expect(page.locator("iframe.demo-live-frame")).toHaveCount(0);
+    expect(demoRequests).toEqual([]);
+  });
+
   test("hero renders the live demo iframe at the virtual desktop size", async ({ page }) => {
     await page.goto("/");
     const frame = page.locator(".screenshot-frame.demo-frame");
     await expect(frame).toBeVisible();
 
-    const iframe = frame.locator("iframe.demo-live-frame");
+    const iframe = await startDemo(page);
     await expect(iframe).toHaveAttribute("width", String(DEMO_VIEWPORT.width));
     await expect(iframe).toHaveAttribute("height", String(DEMO_VIEWPORT.height));
 
@@ -94,23 +124,21 @@ test.describe("landing / hero demo", () => {
     expect(openHref).toBe(await iframe.getAttribute("src"));
   });
 
-  test("click-to-interact overlay guards the iframe until the visitor opts in", async ({
+  test("a click starts the demo and replaces the still image once it is ready", async ({
     page,
   }) => {
     await page.goto("/");
     const live = page.locator(".demo-live");
-    const overlay = live.locator(".demo-live-overlay");
-    const iframe = live.locator("iframe.demo-live-frame");
+    await expect(live.locator("button.demo-live-overlay")).toBeVisible();
+    await expect(live).not.toHaveClass(/ready/);
 
-    await expect(overlay).toBeVisible();
-    await expect(live).not.toHaveClass(/interactive/);
-    // Page scroll must not get trapped inside the embedded app before opt-in.
-    await expect(iframe).toHaveCSS("pointer-events", "none");
+    const iframe = await startDemo(page);
 
-    await overlay.click();
-
-    await expect(overlay).toHaveCount(0);
-    await expect(live).toHaveClass(/interactive/);
+    // The app needs a moment to boot (longer on a cold dev server).
+    await expect(live).toHaveClass(/ready/, { timeout: 30_000 });
+    await expect(live.locator(".demo-live-overlay")).toHaveCount(0);
+    await expect(live.locator(".demo-live-poster")).toHaveCount(0);
+    await expect(iframe).toHaveCSS("opacity", "1");
     await expect(iframe).toHaveCSS("pointer-events", "auto");
   });
 
@@ -137,8 +165,7 @@ test.describe("landing / hero demo", () => {
   }) => {
     await captureBridgeMessages(page, BRIDGE_MESSAGES_GLOBAL);
     await page.goto("/");
-    const iframe = page.locator("iframe.demo-live-frame");
-    await expect(iframe).toHaveAttribute("src", /\S/);
+    const iframe = await startDemo(page);
     const srcBefore = await iframe.getAttribute("src");
 
     await page.getByRole("button", { name: /toggle theme|design umschalten/i }).click();
@@ -165,9 +192,7 @@ test.describe("landing / hero demo", () => {
     // The language is part of the page URL, so the German page boots its own
     // demo with `lng=de` instead of steering the English one via postMessage.
     await expect(page).toHaveURL(/\/de\/$/);
-    await expect
-      .poll(async () => (await demoSrcParams(page)).get(DemoQueryParam.LOCALE))
-      .toBe("de");
+    expect((await demoSrcParams(page)).get(DemoQueryParam.LOCALE)).toBe("de");
   });
 
   test("hovering the demo frame does not cause a height-jump", async ({ page }) => {

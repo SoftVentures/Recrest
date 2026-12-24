@@ -184,7 +184,7 @@ const bootConfig = {
     <a class="skip-link" href="#main">
       {t("a11y.skipToContent")}
     </a>
-    <Nav client:load locale={locale} />
+    <Nav client:idle locale={locale} />
     <slot />
     <Footer locale={locale}>
       <LanguageSwitcher slot="languageSwitcher" client:idle locale={locale} />

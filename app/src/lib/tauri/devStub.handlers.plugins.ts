@@ -54,6 +54,7 @@ export function pluginStub(cmd: string, a: Args, ctx: PluginStubCtx): unknown | 
     case "plugin:window|is_fullscreen":
     case "plugin:window|is_focused":
       return false;
+    case "plugin:window|show":
     case "plugin:window|minimize":
     case "plugin:window|maximize":
     case "plugin:window|unmaximize":

@@ -2,10 +2,10 @@ import { useEffect, useRef, useState } from "react";
 
 import { useTranslation } from "react-i18next";
 
-import { DEMO_PATH_SEGMENT, DEMO_VIEWPORT, DemoBridgeMessageType } from "@recrest/shared";
+import { DEMO_VIEWPORT, DemoBridgeMessageType } from "@recrest/shared";
 
 import { useDemoScale } from "../hooks/useDemoScale";
-import { readDocumentTheme, useDocumentTheme } from "../hooks/useDocumentTheme";
+import { type Theme, useDocumentTheme } from "../hooks/useDocumentTheme";
 import { type Os, useOsDetect } from "../hooks/useOsDetect";
 import { useParallax } from "../hooks/useParallax";
 import { useLocale } from "../i18n/react";
@@ -67,8 +67,29 @@ function chromeForOs(os: Os): "mac" | "win" | "linux" {
   return "win";
 }
 
+/** One still image of the demo per theme, prepared at build time. */
+export interface DemoPoster {
+  src: string;
+  srcSet: string;
+}
+export type DemoPosters = Record<Theme, DemoPoster>;
+
+interface HeroDemoProps {
+  posters: DemoPosters;
+}
+
+/** `.hero-screenshot`: 96vw minus its padding, capped at 1440px. */
+const POSTER_SIZES = "(min-width: 1500px) 1390px, 93vw";
+const THEMES: Theme[] = ["light", "dark"];
+
+/**
+ * How long after the iframe's `load` event the still image is dropped even
+ * without a READY message (`yarn dev:web` is a dev build and sends none).
+ */
+const READY_FALLBACK_MS = 1500;
+
 /* ─── Main component ─────────────────────────────────── */
-export function HeroDemo() {
+export function HeroDemo({ posters }: HeroDemoProps) {
   const { t } = useTranslation();
   const locale = useLocale();
 
@@ -81,31 +102,47 @@ export function HeroDemo() {
   const liveRef = useRef<HTMLDivElement>(null);
   const iframeRef = useRef<HTMLIFrameElement>(null);
   const scale = useDemoScale(liveRef, DEMO_VIEWPORT.width);
-  const [interactive, setInteractive] = useState(false);
+
+  const demoUrl = buildDemoUrl({
+    base: import.meta.env.BASE_URL,
+    dev: import.meta.env.DEV,
+    theme,
+    locale: toDemoLocale(locale),
+  });
+
+  // The demo is the whole app (over 1 MB of JavaScript), so it only boots when
+  // the visitor asks for it; until then a still image stands in. The src is
+  // fixed at that moment: later theme toggles arrive via postMessage, so the
+  // demo never reloads. The locale is part of the page URL.
+  const [startedUrl, setStartedUrl] = useState<string | null>(null);
   const [loaded, setLoaded] = useState(false);
+  const [ready, setReady] = useState(false);
 
-  // The iframe src is fixed once, right after hydration, with the theme the
-  // head script already resolved (the server cannot know it — prerendering a
-  // src would boot a dark visitor's demo light). Later toggles arrive via
-  // postMessage so the demo never reloads; the locale is part of the page URL.
-  const [demoSrc, setDemoSrc] = useState<string | null>(null);
   useEffect(() => {
-    setDemoSrc(
-      buildDemoUrl({
-        base: import.meta.env.BASE_URL,
-        dev: import.meta.env.DEV,
-        theme: readDocumentTheme(),
-        locale: toDemoLocale(locale),
-      }),
-    );
-  }, [locale]);
+    if (!startedUrl) return;
+    const onMessage = (event: MessageEvent) => {
+      if (event.source !== iframeRef.current?.contentWindow) return;
+      if ((event.data as { type?: unknown } | null)?.type === DemoBridgeMessageType.READY) {
+        setReady(true);
+      }
+    };
+    window.addEventListener("message", onMessage);
+    return () => window.removeEventListener("message", onMessage);
+  }, [startedUrl]);
 
+  useEffect(() => {
+    if (!loaded) return;
+    const timer = setTimeout(() => setReady(true), READY_FALLBACK_MS);
+    return () => clearTimeout(timer);
+  }, [loaded]);
+
+  // Also runs on `ready`, for a toggle clicked while the demo was booting.
   useEffect(() => {
     iframeRef.current?.contentWindow?.postMessage(
       { type: DemoBridgeMessageType.SET_THEME, value: theme },
       "*",
     );
-  }, [theme]);
+  }, [theme, ready]);
 
   return (
     <div className="hero-screenshot">
@@ -122,7 +159,7 @@ export function HeroDemo() {
           </div>
           <a
             className="demo-titlebar-open"
-            href={demoSrc ?? `${import.meta.env.BASE_URL}${DEMO_PATH_SEGMENT}`}
+            href={demoUrl}
             target="_blank"
             rel="noreferrer noopener"
           >
@@ -134,35 +171,57 @@ export function HeroDemo() {
         </div>
 
         {/* ─── Live demo — the real web app, seeded ───────── */}
-        <div className={`demo-live${interactive ? " interactive" : ""}`} ref={liveRef}>
-          <iframe
-            ref={iframeRef}
-            className="demo-live-frame"
-            src={demoSrc ?? undefined}
-            title={t("hero.demo.title")}
-            width={DEMO_VIEWPORT.width}
-            height={DEMO_VIEWPORT.height}
-            loading="lazy"
-            onLoad={() => demoSrc && setLoaded(true)}
-            style={{ transform: `scale(${scale})` }}
-          />
-          {!loaded && (
-            <div className="demo-live-loading" role="status">
-              <span className="demo-live-spinner" aria-hidden="true" />
-              {t("hero.demo.loading")}
+        <div className={`demo-live${ready ? " ready" : ""}`} ref={liveRef}>
+          {/* CSS shows the one matching `data-theme`; the hidden one is lazy
+              and therefore never downloaded. */}
+          {!ready &&
+            THEMES.map((name) => (
+              <img
+                key={name}
+                className={`demo-live-poster demo-live-poster-${name}`}
+                src={posters[name].src}
+                srcSet={posters[name].srcSet}
+                sizes={POSTER_SIZES}
+                width={DEMO_VIEWPORT.width}
+                height={DEMO_VIEWPORT.height}
+                alt={t("hero.demo.posterAlt")}
+                loading="lazy"
+                decoding="async"
+              />
+            ))}
+          {startedUrl && (
+            <iframe
+              ref={iframeRef}
+              className="demo-live-frame"
+              src={startedUrl}
+              title={t("hero.demo.title")}
+              width={DEMO_VIEWPORT.width}
+              height={DEMO_VIEWPORT.height}
+              onLoad={() => setLoaded(true)}
+              style={{ transform: `scale(${scale})` }}
+            />
+          )}
+          {startedUrl && !ready && (
+            <div className="demo-live-overlay" role="status">
+              <span className="demo-live-card">
+                <span className="demo-live-spinner" aria-hidden="true" />
+                <span className="demo-live-hint">{t("hero.demo.loading")}</span>
+              </span>
             </div>
           )}
-          {!interactive && (
+          {!startedUrl && (
             <button
               type="button"
               className="demo-live-overlay"
-              onClick={() => setInteractive(true)}
+              onClick={() => setStartedUrl(demoUrl)}
             >
-              <span className="demo-live-play" aria-hidden="true">
-                ▶
+              <span className="demo-live-card">
+                <span className="demo-live-play" aria-hidden="true">
+                  ▶
+                </span>
+                <span className="demo-live-cta">{t("hero.demo.cta")}</span>
+                <span className="demo-live-hint">{t("hero.demo.hint")}</span>
               </span>
-              <span className="demo-live-cta">{t("hero.demo.cta")}</span>
-              <span className="demo-live-hint">{t("hero.demo.hint")}</span>
             </button>
           )}
         </div>

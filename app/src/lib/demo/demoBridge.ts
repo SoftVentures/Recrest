@@ -24,6 +24,20 @@ export function readDemoParams(search: string = window.location.search): DemoPar
   };
 }
 
+/**
+ * Tell the embedding landingpage that the demo has painted. Two frames: the
+ * first one commits React's initial render, the second one follows its paint.
+ * A demo opened in its own tab has no embedder and stays silent.
+ */
+export function announceDemoReady(): void {
+  if (window.parent === window) return;
+  requestAnimationFrame(() =>
+    requestAnimationFrame(() =>
+      window.parent.postMessage({ type: DemoBridgeMessageType.READY }, "*"),
+    ),
+  );
+}
+
 interface DispatchLike {
   dispatch: (action: unknown) => unknown;
 }
